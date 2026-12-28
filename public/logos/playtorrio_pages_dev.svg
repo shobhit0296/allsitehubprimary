@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 56" width="500" height="112">
+    <defs>
+      <!-- Squircle base purple gradient -->
+      <linearGradient id="ptBase" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#581C87" />
+        <stop offset="100%" stop-color="#3B0764" />
+      </linearGradient>
+      <!-- Top wave pink/magenta -->
+      <linearGradient id="ptWave1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#D946EF" />
+        <stop offset="100%" stop-color="#A855F7" />
+      </linearGradient>
+      <!-- Mid wave violet -->
+      <linearGradient id="ptWave2" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9333EA" />
+        <stop offset="100%" stop-color="#6B21A8" />
+      </linearGradient>
+      <clipPath id="ptSquircleClip">
+        <rect x="0" y="0" width="46" height="46" rx="12" />
+      </clipPath>
+    </defs>
+
+    <!-- Icon Squircle (x=5, y=5) -->
+    <g transform="translate(5, 5)">
+      <g clip-path="url(#ptSquircleClip)">
+        <rect x="0" y="0" width="46" height="46" fill="url(#ptBase)" />
+        <circle cx="38" cy="6" r="24" fill="url(#ptWave1)" />
+        <circle cx="28" cy="38" r="28" fill="url(#ptWave2)" opacity="0.85" />
+        <path d="M 0 0 L 12 0 L 12 46 L 0 46 Z" fill="#6B21A8" opacity="0.4" />
+      </g>
+      <!-- Play Triangle outline with rounded corners -->
+      <path d="M 16 13.5 L 34 23 L 16 32.5 Z" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Typography: PlayTorrio -->
+    <text x="64" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', Montserrat, sans-serif" font-size="33" font-weight="800" fill="#FFFFFF" letter-spacing="-0.3">
+      PlayTorrio
+    </text>
+  </svg>

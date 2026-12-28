@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 110" width="440" height="110">
+    <defs>
+      <linearGradient id="fgPinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F472B6" />
+        <stop offset="50%" stop-color="#EC4899" />
+        <stop offset="100%" stop-color="#E11D48" />
+      </linearGradient>
+      <linearGradient id="fgRing" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F472B6" />
+        <stop offset="100%" stop-color="#BE185D" />
+      </linearGradient>
+      <filter id="fgWideGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#EC4899" flood-opacity="0.5" />
+      </filter>
+      <filter id="fgShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.65" />
+      </filter>
+    </defs>
+    <!-- Avatar Glowing Ring (cx=56, cy=55, r=44) -->
+    <circle cx="56" cy="55" r="44" fill="#1C020B" stroke="url(#fgRing)" stroke-width="3.5" filter="url(#fgWideGlow)" />
+
+    <!-- Typography -->
+    <g transform="translate(116, 0)" filter="url(#fgShadow)">
+      <!-- FitGirl -->
+      <text x="0" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Montserrat, sans-serif" font-size="46" font-weight="900" letter-spacing="-0.5" fill="url(#fgPinkGrad)">
+        FitGirl
+      </text>
+      <!-- REPACKS -->
+      <text x="174" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Montserrat, sans-serif" font-size="33" font-weight="800" letter-spacing="1.5" fill="#FFFFFF">
+        REPACKS
+      </text>
+      <!-- Official Badge -->
+      <g transform="translate(0, 72)">
+        <rect x="0" y="0" width="142" height="20" rx="10" fill="#4A0420" stroke="#F472B6" stroke-width="1.2" opacity="0.95" />
+        <text x="71" y="14" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" letter-spacing="1.2" text-anchor="middle" fill="#FDF2F8">OFFICIAL REPACKS</text>
+      </g>
+    </g>
+  </svg>

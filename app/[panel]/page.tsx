@@ -28,6 +28,9 @@ export default async function PanelPage({ params }: { params: Promise<{ panel: s
       panel={panel}
       initialSites={db.sites}
       initialRequests={db.requests ?? []}
+      initialDonations={db.donations ?? []}
+      initialSocialLinks={db.socialLinks}
+      initialSettings={db.settings || { donationPageEnabled: true }}
       categories={allCategories}
       regions={REGIONS}
     />

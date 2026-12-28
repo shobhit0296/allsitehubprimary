@@ -3,34 +3,36 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { REGION_FLAGS } from '@/lib/data';
 import ThemeNavOption from './ThemeNavOption';
+import TopSupportBanner from './TopSupportBanner';
 
 interface NavbarProps {
   search: string;
   onSearchChange: (v: string) => void;
-  regions: string[];
-  activeRegion: string;
-  onRegionChange: (r: string) => void;
   onlineCount: number;
+  regions?: string[];
+  activeRegion?: string;
+  onRegionChange?: (r: string) => void;
+  donationPageEnabled?: boolean;
 }
 
-const NAV_LINKS = ['Home', 'About', 'Request', 'DMCA'] as const;
+const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Request', href: '/request' },
+  { label: 'DMCA', href: '/dmca' },
+] as const;
 
 export default function Navbar({
-  search,
-  onSearchChange,
-  regions,
-  activeRegion,
-  onRegionChange,
   onlineCount,
+  donationPageEnabled,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
     let prev = typeof window !== 'undefined' ? window.scrollY > 8 : false;
-    setScrolled(prev);
+    const frame = requestAnimationFrame(() => setScrolled(prev));
     const onScroll = () => {
       const next = window.scrollY > 8;
       if (next !== prev) {
@@ -39,31 +41,30 @@ export default function Navbar({
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="nav-inner">
         {/* ── Logo ── hard refresh on click / touch */}
-        <a
+        <Link
           href="/"
           className="nav-logo-link shrink-0 select-none touch-manipulation cursor-pointer"
           onClick={e => {
-            e.preventDefault();
-            if (typeof window !== 'undefined') {
-              if (window.location.pathname === '/') {
-                window.location.reload();
-              } else {
-                window.location.href = '/';
-              }
+            if (window.location.pathname === '/' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+              e.preventDefault();
+              window.location.reload();
             }
           }}
           aria-label="AllSiteHub — refresh and go to homepage"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/icon.svg"
+            src="/icon.svg?v=20261020"
             alt="AllSiteHub logo"
             width={28}
             height={28}
@@ -72,22 +73,21 @@ export default function Navbar({
           <span className="nav-logo-text">
             All<span className="nav-logo-accent">Site</span>Hub
           </span>
-        </a>
+        </Link>
 
-        {/* ── Desktop divider + nav links ── */}
+        {/* ── Desktop divider + nav links (toggle pills) ── */}
         <span className="nav-divider hidden md:block" aria-hidden="true" />
         <nav className="hidden md:flex items-center gap-1 shrink-0" aria-label="Main navigation">
           {NAV_LINKS.map(link => {
-            const href = link === 'Home' ? '/' : `/${link.toLowerCase()}`;
-            const isActive = link === 'Home' ? pathname === '/' : pathname === href;
+            const isActive = link.href === '/' ? pathname === '/' : pathname === link.href;
             return (
               <Link
-                key={link}
-                href={href}
+                key={link.label}
+                href={link.href}
                 prefetch={false}
                 className={`nav-pill-link${isActive ? ' is-active' : ''}`}
               >
-                {link}
+                {link.label}
               </Link>
             );
           })}
@@ -96,60 +96,33 @@ export default function Navbar({
         {/* ── Flexible spacer ── */}
         <div className="flex-1 min-w-0" />
 
-        {/* ── Desktop search bar (lg+ only, hidden on mobile) ── */}
-        <div className="hidden lg:flex nav-search-bar">
-          <span className="material-symbols-outlined nav-search-icon">search</span>
-          <input
-            type="search"
-            value={search}
-            onChange={e => onSearchChange(e.target.value)}
-            placeholder="Search sites..."
-            className="nav-search-input"
-          />
-          {search && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => onSearchChange('')}
-              className="nav-search-clear"
+        {/* ── Right actions cluster: Unified Highlighted Capsule ── */}
+        <div className="flex items-center shrink-0">
+          {/* ── Unified Highlighted Capsule Box (No nested boxes) ── */}
+          <div className="nav-hud-box">
+            {/* 💖 Support Us */}
+            <TopSupportBanner initialEnabled={donationPageEnabled} />
+
+            {/* ╵ Vertical Hairline Divider */}
+            <span className="nav-hud-divider" aria-hidden="true" />
+
+            {/* 🟢 Live Views Online Counter */}
+            <div
+              className="nav-online-pill"
+              title={`${onlineCount.toLocaleString()} live active viewers`}
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
-            </button>
-          )}
-        </div>
+              <span className="nav-online-dot" />
+              <span className="nav-online-count" suppressHydrationWarning>
+                {onlineCount.toLocaleString()}
+              </span>
+              <span className="nav-online-label">online</span>
+            </div>
 
-        {/* ── Right actions cluster — Live Views counter, Theme Picker & Region Selector ── */}
-        <div className="nav-right-cluster">
-          {/* 🟢 Live Views Online Counter */}
-          <div
-            className="nav-online-pill"
-            title={`${onlineCount.toLocaleString()} live active viewers`}
-          >
-            <span className="nav-online-dot" />
-            <span className="nav-online-count" suppressHydrationWarning>
-              {onlineCount.toLocaleString()}
-            </span>
-            <span className="nav-online-label">online</span>
-          </div>
+            {/* ╵ Vertical Hairline Divider */}
+            <span className="nav-hud-divider" aria-hidden="true" />
 
-          {/* 🎨 Theme Option in Top Navigation */}
-          <ThemeNavOption />
-
-          {/* 🌍 Region selector — hidden on phone view, visible on sm+ screens */}
-          <div className="nav-region-wrap hidden sm:block">
-            <select
-              value={activeRegion}
-              onChange={e => onRegionChange(e.target.value)}
-              aria-label="Select region"
-              className="nav-region-select"
-            >
-              {regions.map(r => (
-                <option key={r} value={r} style={{ background: '#0c1020' }}>
-                  {REGION_FLAGS[r]} {r}
-                </option>
-              ))}
-            </select>
-            <span className="material-symbols-outlined nav-region-chevron">expand_more</span>
+            {/* 🎨 Theme Option in Top Navigation */}
+            <ThemeNavOption />
           </div>
         </div>
       </div>

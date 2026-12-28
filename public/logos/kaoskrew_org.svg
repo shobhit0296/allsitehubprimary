@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96">
+  <defs>
+    <linearGradient id="kk-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="kk-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- Emblem Shield + Double K Blade -->
+  <g transform="translate(8, 12)">
+    <polygon points="36,2 68,18 62,56 36,72 10,56 4,18" fill="#18181b" stroke="url(#kk-red)" stroke-width="3"/>
+    <path d="M22 22 v30 M22 37 l12-13 M26 35 l10 15" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M40 22 v30 M40 37 l12-13 M44 35 l10 15" stroke="url(#kk-red)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="92" y="61" font-family="'Outfit','Inter','Segoe UI',Arial,sans-serif" font-weight="900" font-size="44" letter-spacing="-1">
+    <tspan fill="url(#kk-metal)">KaOs</tspan><tspan fill="url(#kk-red)">Krew</tspan>
+  </text>
+</svg>

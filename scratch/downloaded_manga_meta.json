@@ -1,0 +1,92 @@
+[
+  {
+    "name": "MangaFire",
+    "domain": "mangafire.to",
+    "url": "https://mangafire.to/home",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/mangafire.png",
+    "stem": "mangafire_to",
+    "color": "#FF5E00",
+    "desc": "Read manga online for free with high quality images and daily updates."
+  },
+  {
+    "name": "Asura Comic",
+    "domain": "asurascans.com",
+    "url": "https://asurascans.com/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/asuracomic.png",
+    "stem": "asurascans_com",
+    "color": "#9333EA",
+    "desc": "Premier scanlation team delivering high-quality Manhwa & Webtoons."
+  },
+  {
+    "name": "MangaKakalot",
+    "domain": "mangagoku.com",
+    "url": "https://www.mangagoku.com/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/mangakakalot.png",
+    "stem": "mangagoku_com",
+    "color": "#F97316",
+    "desc": "Read manga online for free with fastest updates and vast collection."
+  },
+  {
+    "name": "MangaBuddy",
+    "domain": "mangabuddy1.co.uk",
+    "url": "https://mangabuddy1.co.uk/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/mangabuddy.png",
+    "stem": "mangabuddy1_co_uk",
+    "color": "#3B82F6",
+    "desc": "Fast and responsive online manga and manhwa reading platform."
+  },
+  {
+    "name": "ReadComicOnline",
+    "domain": "readcomicsonline.ru",
+    "url": "https://readcomicsonline.ru/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/readcomiconline.png",
+    "stem": "readcomicsonline_ru",
+    "color": "#E50914",
+    "desc": "Read comics, graphic novels & manga online in high quality."
+  },
+  {
+    "name": "MangaHub",
+    "domain": "mangahub.io",
+    "url": "https://mangahub.io/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/mangahub.png",
+    "stem": "mangahub_io",
+    "color": "#10B981",
+    "desc": "Explore thousands of curated manga series, webtoons, and scanlations."
+  },
+  {
+    "name": "AllManga",
+    "domain": "allmanga.to",
+    "url": "https://allmanga.to/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/allmanga.png",
+    "stem": "allmanga_to",
+    "color": "#06B6D4",
+    "desc": "Read latest manga releases online with clean reader experience."
+  },
+  {
+    "name": "MangaKatana",
+    "domain": "mangakatana.com",
+    "url": "https://mangakatana.com/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/mangakatana.png",
+    "stem": "mangakatana_com",
+    "color": "#EC4899",
+    "desc": "Daily updated manga catalog with smooth reader and multiple servers."
+  },
+  {
+    "name": "Atsu",
+    "domain": "atsu.moe",
+    "url": "https://atsu.moe/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/atsumaru.png",
+    "stem": "atsu_moe",
+    "color": "#8B5CF6",
+    "desc": "Modern and clean community-driven manga reading and tracking platform."
+  },
+  {
+    "name": "Comix",
+    "domain": "comix.to",
+    "url": "https://comix.to/",
+    "imgUrl": "https://raw.githubusercontent.com/N3rdmade/TBCPL/main/public/logo/manga/comix.png",
+    "stem": "comix_to",
+    "color": "#A855F7",
+    "desc": "Minimalist, fast webtoon and manga reader with zero clutter."
+  }
+]

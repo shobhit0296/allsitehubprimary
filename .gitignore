@@ -54,3 +54,5 @@ next-env.d.ts
 scripts/vercel-*.mjs
 docs/DEPLOYMENT_AND_ACCOUNT_INFO.md
 
+
+data/db.private.json

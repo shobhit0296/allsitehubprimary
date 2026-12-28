@@ -13,7 +13,7 @@ export default function NotFound() {
         <p className="text-[var(--text-secondary)] text-sm mb-8 leading-relaxed">
           The page you are looking for doesn&apos;t exist or has been moved.
         </p>
-        <Link href="/" className="btn-brand px-8 py-3.5 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+        <Link href="/" prefetch={false} className="btn-brand px-8 py-3.5 rounded-xl text-sm font-bold inline-flex items-center gap-2">
           <span>←</span> Back to Homepage
         </Link>
       </div>

@@ -13,18 +13,69 @@ export const siteConfig = {
   canonicalUrl: 'https://www.allsitehub.site',
   ogImage: 'https://www.allsitehub.site/icon.png',
   founder: {
-    name: 'Shobhit Verma',
-    role: 'Founder & Lead Curator',
+    name: 'AllSiteHub Editorial Team',
+    role: 'Lead Curators & Architects',
   },
   contact: {
     email: 'allsitehubsupport@gmail.com',
   },
   social: {
-    discord: 'https://discord.gg/ZEMSvP2HX',
+    discord: 'https://discord.gg/XCdUpWyxG',
     telegram: 'https://t.me/+gWOCVAqtcXxkZDk9',
     reddit: 'https://www.reddit.com/user/allsitehub/',
+    discordHelp: 'https://discord.com/users/1489691541126774857',
+  },
+  donation: {
+    buyMeACoffee: 'https://buymeacoffee.com/freewebstuff',
+    koFi: 'https://ko-fi.com/freewebstuff',
+    paypal: 'https://www.paypal.com/ncp/payment/733NEQWGDQH4J',
   },
 } as const;
+
+export interface SocialLinks {
+  telegram: string;
+  discord: string;
+  reddit: string;
+  discordHelp?: string;
+}
+
+export const DEFAULT_SOCIAL_LINKS: SocialLinks = {
+  discord: 'https://discord.gg/XCdUpWyxG',
+  telegram: 'https://t.me/+gWOCVAqtcXxkZDk9',
+  reddit: 'https://www.reddit.com/user/allsitehub/',
+  discordHelp: 'https://discord.com/users/1489691541126774857',
+};
+
+export type IconStatus = 'fetched' | 'missing' | 'failed' | 'default' | 'manual';
+
+export function classifySiteIcon(site: Partial<Site>): {
+  status: IconStatus;
+  label: string;
+  source: string;
+} {
+  if (site.manualLogo) {
+    return { status: 'manual', label: 'Manual', source: site.iconSource || 'manual' };
+  }
+  const fav = (site.faviconUrl || '').trim();
+  if (site.iconStatus === 'failed') {
+    return { status: 'failed', label: 'Failed', source: site.iconSource || 'failed' };
+  }
+  if (!fav) {
+    return { status: 'missing', label: 'Missing', source: 'none' };
+  }
+  if (
+    fav.includes('google.com/s2/favicons') ||
+    fav.includes('icons.duckduckgo.com') ||
+    fav.includes('icon.horse') ||
+    site.iconStatus === 'default'
+  ) {
+    return { status: 'default', label: 'Default', source: site.iconSource || 'fallback-cdn' };
+  }
+  if (fav.startsWith('/logos/')) {
+    return { status: 'fetched', label: 'Fetched', source: site.iconSource || 'local-cache' };
+  }
+  return { status: 'fetched', label: 'Fetched', source: site.iconSource || 'external' };
+}
 
 /**
  * Generates URL-friendly, deterministic slugs

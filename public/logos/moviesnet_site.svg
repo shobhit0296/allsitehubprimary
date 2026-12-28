@@ -1,0 +1,31 @@
+<svg width="520" height="130" viewBox="0 0 520 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mn-gold" x1="16" y1="16" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f5d699" />
+      <stop offset="0.5" stop-color="#e8b86d" />
+      <stop offset="1" stop-color="#c49a4a" />
+    </linearGradient>
+    <linearGradient id="mn-plate" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#181c26" />
+      <stop offset="1" stop-color="#0a0d12" />
+    </linearGradient>
+    <filter id="gold-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#e8b86d" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Golden Plate Icon Emblem -->
+  <g transform="translate(14, 15)">
+    <rect x="0" y="0" width="100" height="100" rx="26" fill="url(#mn-plate)" stroke="rgba(232, 184, 109, 0.35)" stroke-width="2"/>
+    <circle cx="44" cy="44" r="25" stroke="url(#mn-gold)" stroke-width="5" fill="rgba(232, 184, 109, 0.08)"/>
+    <path d="M31.2 56.8V33.2h5.9l6.8 10.8 6.8-10.8h5.9v23.6h-5.2v-13.8l-6.2 9.5h-3.6l-6.2-9.5v13.8H31.2Z" fill="#f8f4ec"/>
+    <path d="M62 62L81 81" stroke="url(#mn-gold)" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Typography Wordmark -->
+  <text x="135" y="80" font-family="system-ui, -apple-system, 'Montserrat', 'Sora', 'Segoe UI', sans-serif" font-size="64" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">Movies</text>
+  <text x="368" y="80" font-family="system-ui, -apple-system, 'Montserrat', 'Sora', 'Segoe UI', sans-serif" font-size="64" font-weight="900" fill="url(#mn-gold)" filter="url(#gold-glow)" letter-spacing="-0.02em">Net</text>
+
+  <!-- Subtitle Tag -->
+  <text x="138" y="104" font-family="system-ui, -apple-system, 'Inter', sans-serif" font-size="13.5" font-weight="700" fill="#e8b86d" letter-spacing="0.14em" opacity="0.85">STREAMING SEARCH DIRECTORY</text>
+</svg>

@@ -22,7 +22,7 @@ export async function GET(req: NextRequest, { params }: Params) {
   if (blocked) return blocked;
 
   try {
-    const db = await readDB();
+    const db = await readDB({ bypassCache: true });
     return NextResponse.json({
       success: true,
       sitesCount: db.sites.length,
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   if (blocked) return blocked;
 
   try {
-    const db = await readDB();
+    const db = await readDB({ bypassCache: true });
     
     // 1. Force writeDB which writes to Redis, updates memoryCache, and triggers revalidatePath
     await writeDB(db);

@@ -1,0 +1,865 @@
+[
+  {
+    "site": {
+      "id": "ms2tg2e2jw8vg",
+      "name": "ENMA",
+      "url": "https://www.enma.lol/home",
+      "domain": "enma.lol",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "trusted",
+        "featured"
+      ],
+      "isTrusted": true,
+      "isNew": false,
+      "isFeatured": true,
+      "description": "",
+      "addedAt": 1785131906330,
+      "order": 0,
+      "faviconUrl": "/logos/enma_lol.png"
+    },
+    "cleanDomain": "enma.lol",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://www.enma.lol/favicon.ico",
+        "ct": "image/x-icon",
+        "cl": 2834
+      },
+      {
+        "ok": true,
+        "url": "https://www.enma.lol/logo.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://www.enma.lol/homepage.webp",
+        "ct": "image/webp",
+        "cl": 1642310
+      },
+      {
+        "ok": true,
+        "url": "https://www.enma.lol/favicon.png",
+        "ct": "image/png",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "ms2twlltw6obx",
+      "name": "YENIME",
+      "url": "https://yenime.net/",
+      "domain": "yenime.net",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "trusted"
+      ],
+      "isTrusted": true,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785132677729,
+      "order": 1,
+      "faviconUrl": "/logos/yenime_net.png"
+    },
+    "cleanDomain": "yenime.net",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://yenime.net/favicon.ico?favicon.2vob68tjqpejf.ico",
+        "ct": "image/x-icon",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://yenime.net/icon.png?icon.04e3_ljkqs1za.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://yenime.net/yenime-logo.png",
+        "ct": "image/png",
+        "cl": 104315
+      },
+      {
+        "ok": true,
+        "url": "https://yenime.net/logo.png",
+        "ct": "image/png",
+        "cl": 38302
+      },
+      {
+        "ok": true,
+        "url": "https://yenime.net/favicon.ico",
+        "ct": "image/x-icon",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mubgaml3k7frc",
+      "name": "FLIXANI",
+      "url": "https://flixani.studio/",
+      "domain": "flixani.studio",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "trusted"
+      ],
+      "isTrusted": true,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1790007577815,
+      "order": 2
+    },
+    "cleanDomain": "flixani.studio",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://flixani.studio/favicon.ico",
+        "ct": "image/x-icon",
+        "cl": 15086
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/favicon-96x96.png",
+        "ct": "image/png",
+        "cl": 22921
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/favicon-32.png",
+        "ct": "image/png",
+        "cl": 3037
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/favicon-16.png",
+        "ct": "image/png",
+        "cl": 935
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/favicon.svg",
+        "ct": "image/svg+xml",
+        "cl": 2381323
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 71454
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/flixani-link-preview.jpeg",
+        "ct": "image/jpeg",
+        "cl": 107683
+      },
+      {
+        "ok": true,
+        "url": "https://flixani.studio/assets/flixani-logo.webp",
+        "ct": "image/webp",
+        "cl": 200388
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "ms2uego1lxbmv",
+      "name": "ANY SHOWS",
+      "url": "https://anishows.org/",
+      "domain": "anishows.org",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785133511137,
+      "order": 3,
+      "faviconUrl": "/logos/anishows_org.svg"
+    },
+    "cleanDomain": "anishows.org",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://anishows.org/favicon.png",
+        "ct": "image/png",
+        "cl": 450274
+      },
+      {
+        "ok": true,
+        "url": "https://anishows.org/logo.png",
+        "ct": "image/png",
+        "cl": 427404
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "ms2v1qsbnjn4f",
+      "name": "ANIME TV",
+      "url": "https://animetvplus.xyz/",
+      "domain": "animetvplus.xyz",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785134597340,
+      "order": 4,
+      "faviconUrl": "/logos/animetvplus_xyz.png"
+    },
+    "cleanDomain": "animetvplus.xyz",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/favicon.ico",
+        "ct": "image/x-icon",
+        "cl": 3485
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/favicon.svg",
+        "ct": "image/svg+xml",
+        "cl": 624
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 11731
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/icon-512.png",
+        "ct": "image/png",
+        "cl": 58708
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/logo-full.webp",
+        "ct": "image/webp",
+        "cl": 10926
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/logo-hover.webp",
+        "ct": "image/webp",
+        "cl": 2376
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/logo-icon.webp",
+        "ct": "image/webp",
+        "cl": 5574
+      },
+      {
+        "ok": true,
+        "url": "https://imgsrv.crunchyroll.com/cdn-cgi/image/format=auto,quality=90,width=600/keyart/GYZJ43JMR-title_logo-en-us",
+        "ct": "image/png",
+        "cl": 21954
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/logo.svg",
+        "ct": "image/svg+xml",
+        "cl": 1328
+      },
+      {
+        "ok": true,
+        "url": "https://animetvplus.xyz/favicon-32x32.png",
+        "ct": "image/png",
+        "cl": 929
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "ms2v4fhvkrqz1",
+      "name": "KAA",
+      "url": "https://kaa.lt/",
+      "domain": "kaa.lt",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785134722675,
+      "order": 5,
+      "faviconUrl": "/logos/kaa_lt.png"
+    },
+    "cleanDomain": "kaa.lt",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://kaa.lt/favicon.ico",
+        "ct": "image/x-icon",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "ms2v4s9su1jh2",
+      "name": "JUST ANIME",
+      "url": "https://justanime.to/",
+      "domain": "justanime.to",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785134739232,
+      "order": 6,
+      "faviconUrl": "/logos/justanime_to.png"
+    },
+    "cleanDomain": "justanime.to",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://justanime.to/favicon.ico",
+        "ct": "image/vnd.microsoft.icon",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://justanime.to/icon-192.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://justanime.to/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://justanime.to/og.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://justanime.to/logo.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://justanime.to/favicon.png",
+        "ct": "image/png",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "ms2v5hpg7we7t",
+      "name": "ANIME SALT",
+      "url": "https://animesalt.link/",
+      "domain": "animesalt.link",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785134772196,
+      "order": 7,
+      "faviconUrl": "/logos/animesalt_link.png"
+    },
+    "cleanDomain": "animesalt.link",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://animesalt.cx/wp-content/uploads/cropped-AnimeSalticon-32x32.png",
+        "ct": "image/png",
+        "cl": 797
+      },
+      {
+        "ok": true,
+        "url": "https://animesalt.cx/wp-content/uploads/cropped-AnimeSalticon-192x192.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://animesalt.cx/wp-content/uploads/cropped-AnimeSalticon-180x180.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://animesalt.cx/wp-content/uploads/cropped-AnimeSalticon.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://animesalt.cx/wp-content/uploads/cropped-AnimeSalticon-32x32.png",
+        "ct": "image/png",
+        "cl": 797
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mse7lfl71u1ak",
+      "name": "SENPAI FLIX",
+      "url": "https://senpaiflix.fun/",
+      "domain": "senpaiflix.fun",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785820799275,
+      "order": 8,
+      "faviconUrl": "/logos/senpaiflix_fun.png"
+    },
+    "cleanDomain": "senpaiflix.fun",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://i.ibb.co/pBG69jvH/Gemini-Generated-Image-s74gjqs74gjqs74g.png",
+        "ct": "image/png",
+        "cl": 7691390
+      },
+      {
+        "ok": true,
+        "url": "https://i.ibb.co/21DT2NmB/Screenshot-2026-05-15-135549.png",
+        "ct": "image/png",
+        "cl": 285763
+      },
+      {
+        "ok": true,
+        "url": "https://senpaiflix.fun/favicon.ico",
+        "ct": "image/vnd.microsoft.icon",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "msfsfrhgp11w7",
+      "name": "ANIMEXTRONS",
+      "url": "https://animextrons.co.in/",
+      "domain": "animextrons.co.in",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1785916272868,
+      "order": 9,
+      "faviconUrl": "/logos/animextrons_co_in.png"
+    },
+    "cleanDomain": "animextrons.co.in",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://i.ibb.co/sp1BRmf2/c6c7dd3f-76af-4f9f-b097-edc8906fd8c0.png",
+        "ct": "image/png",
+        "cl": 509780
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "msia0q2cjtntr",
+      "name": "ANIKOTO TV",
+      "url": "https://anikototv.to/",
+      "domain": "anikototv.to",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1786066736628,
+      "order": 10,
+      "faviconUrl": "/logos/anikototv_to.png"
+    },
+    "cleanDomain": "anikototv.to",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://anikototv.to/AnikotoTheme/assets/images/favicon.png",
+        "ct": "application/octet-stream",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://anikototv.to/anikoto/images/share.jpg",
+        "ct": "image/jpeg",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://anikototv.to/AnikotoTheme/assets/images/logo.png",
+        "ct": "application/octet-stream",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://anikototv.to/favicon.ico",
+        "ct": "image/x-icon",
+        "cl": 12471
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mslv1yszv725f",
+      "name": "WATCH ANIMEx",
+      "url": "https://watchanimez.me/",
+      "domain": "https://watchanimez.me/",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [],
+      "isTrusted": false,
+      "isNew": false,
+      "isFeatured": false,
+      "description": "",
+      "addedAt": 1786283465075,
+      "order": 11,
+      "faviconUrl": "/logos/watchanimez_me.png"
+    },
+    "cleanDomain": "watchanimez.me",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://watchanimez.me/favicon.webp?v=2",
+        "ct": "image/webp",
+        "cl": 6830
+      },
+      {
+        "ok": true,
+        "url": "https://watchanimez.me/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 33652
+      },
+      {
+        "ok": true,
+        "url": "https://watchanimez.me/og-cover.png",
+        "ct": "image/png",
+        "cl": 38043
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mt1lfg9hm25kc",
+      "name": "Ani waves",
+      "url": "https://aniwaves.ru/home",
+      "domain": "aniwaves.ru",
+      "category": "Anime",
+      "regions": [
+        "IN"
+      ],
+      "tags": [
+        "new"
+      ],
+      "isTrusted": false,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "its one of the best anime website , you should  list it",
+      "addedAt": 1787234756885,
+      "order": 12
+    },
+    "cleanDomain": "aniwaves.ru",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://aniwaves.ru/assets/images/favicons/favicon-96x96.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://aniwaves.ru/assets/images/favicons/favicon.svg",
+        "ct": "image/svg+xml",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://aniwaves.ru/assets/images/favicons/favicon.ico",
+        "ct": "image/vnd.microsoft.icon",
+        "cl": 15086
+      },
+      {
+        "ok": true,
+        "url": "https://aniwaves.ru/assets/images/favicons/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://aniwaves.ru/assets/images/og-default.png",
+        "ct": "image/png",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mtbo1c3t14d8c",
+      "name": "animerulz",
+      "url": "https://animerulz.co.in/",
+      "domain": "animerulz.co.in",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "new"
+      ],
+      "isTrusted": false,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Watch on animerulz.",
+      "addedAt": 1787843798921,
+      "order": 13
+    },
+    "cleanDomain": "animerulz.co.in",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://animerulz.co.in/favicon.webp",
+        "ct": "image/webp",
+        "cl": 17022
+      },
+      {
+        "ok": true,
+        "url": "https://animerulz.co.in/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://animerulz.co.in/og-image.jpg",
+        "ct": "image/jpeg",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://animerulz.co.in/animerulz-logo.webp",
+        "ct": "image/webp",
+        "cl": 91278
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mtbo4ywp7dhp1",
+      "name": "Anime Play",
+      "url": "https://dub.animeplay.icu/",
+      "domain": "dub.animeplay.icu",
+      "category": "Anime",
+      "regions": [
+        "IN"
+      ],
+      "tags": [
+        "new"
+      ],
+      "isTrusted": false,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Modern interface, reliable server\nRich subtitle , Actively updated\nMedium library, Low Ads , Old site .",
+      "addedAt": 1787843968441,
+      "order": 14
+    },
+    "cleanDomain": "dub.animeplay.icu",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://dub.animeplay.icu/assets/favicon-CVGr6ToF.png",
+        "ct": "image/png",
+        "cl": 77957
+      },
+      {
+        "ok": true,
+        "url": "https://dub.animeplay.icu/assets/images/logo.png",
+        "ct": "image/png",
+        "cl": 205263
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mu25o20qf2l9d",
+      "name": "OTANOX",
+      "url": "https://otanox.online/",
+      "domain": "otanox.online",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "new"
+      ],
+      "isTrusted": false,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Watch on OTANOX.",
+      "addedAt": 1789445532986,
+      "order": 15
+    },
+    "cleanDomain": "otanox.online",
+    "valid": []
+  },
+  {
+    "site": {
+      "id": "mu25rlfec9p45",
+      "name": "HiAnime",
+      "url": "https://hianime.at/home",
+      "domain": "hianime.at",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "new"
+      ],
+      "isTrusted": false,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Watch on HiAnime.",
+      "addedAt": 1789445698106,
+      "order": 16
+    },
+    "cleanDomain": "hianime.at",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://hianime.at/theme/images/icons-192.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://hianime.at/theme/images/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://hianime.at/theme/images/logo.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://hianime.at/assets/images/logo.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://hianime.at/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://hianime.at/favicon.ico",
+        "ct": "image/vnd.microsoft.icon",
+        "cl": 0
+      }
+    ]
+  },
+  {
+    "site": {
+      "id": "mubg753c8ybm0",
+      "name": "Animetsu",
+      "url": "https://animetsu.site/",
+      "domain": "animetsu.site",
+      "category": "Anime",
+      "regions": [
+        "Global"
+      ],
+      "tags": [
+        "new"
+      ],
+      "isTrusted": false,
+      "isNew": true,
+      "isFeatured": false,
+      "description": "Best ui fast site large library",
+      "addedAt": 1790007415176,
+      "order": 17
+    },
+    "cleanDomain": "animetsu.site",
+    "valid": [
+      {
+        "ok": true,
+        "url": "https://animetsu.site/favicon.ico",
+        "ct": "image/vnd.microsoft.icon",
+        "cl": 0
+      },
+      {
+        "ok": true,
+        "url": "https://animetsu.site/apple-touch-icon.png",
+        "ct": "image/png",
+        "cl": 8827
+      },
+      {
+        "ok": true,
+        "url": "https://animetsu.site/android-chrome-512x512.png",
+        "ct": "image/png",
+        "cl": 122022
+      },
+      {
+        "ok": true,
+        "url": "https://animetsu.site/android-chrome-192x192.png",
+        "ct": "image/png",
+        "cl": 8988
+      }
+    ]
+  }
+]

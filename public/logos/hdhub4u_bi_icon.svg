@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+    <defs>
+      <radialGradient id="hdBg" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#1C1917" />
+        <stop offset="70%" stop-color="#0C0A09" />
+        <stop offset="100%" stop-color="#000000" />
+      </radialGradient>
+      <linearGradient id="hdGold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FCD34D" />
+        <stop offset="50%" stop-color="#F59E0B" />
+        <stop offset="100%" stop-color="#D97706" />
+      </linearGradient>
+      <linearGradient id="hdRed" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#EF4444" />
+        <stop offset="100%" stop-color="#B91C1C" />
+      </linearGradient>
+      <filter id="hdGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#F59E0B" flood-opacity="0.4" />
+      </filter>
+    </defs>
+    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#hdBg)" stroke="url(#hdGold)" stroke-width="4" />
+    <!-- Golden Bracket Corners -->
+    <path d="M 80 140 L 80 80 L 140 80" fill="none" stroke="url(#hdGold)" stroke-width="12" stroke-linecap="round" filter="url(#hdGlow)" />
+    <path d="M 432 372 L 432 432 L 372 432" fill="none" stroke="url(#hdGold)" stroke-width="12" stroke-linecap="round" filter="url(#hdGlow)" />
+    <!-- Big Bold "HD" in Center -->
+    <text x="256" y="270" font-family="'Cinzel Decorative', 'Georgia', serif, system-ui" font-size="170" font-weight="900" text-anchor="middle" fill="url(#hdRed)" filter="url(#hdGlow)">HD</text>
+    <!-- "HUB4U" Subtitle in Gold -->
+    <text x="256" y="360" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" letter-spacing="8" text-anchor="middle" fill="#FFFFFF">HUB4U</text>
+  </svg>

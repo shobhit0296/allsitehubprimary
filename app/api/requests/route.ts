@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readDB, writeDB, generateId } from '@/lib/db';
 import type { SiteRequest } from '@/lib/db';
 import { requestIp } from '@/lib/admin-auth';
+import { checkNsfwContent } from '@/lib/nsfw-filter';
 
 import { Redis } from '@upstash/redis';
 
@@ -112,7 +113,33 @@ export async function POST(req: NextRequest) {
     cleanTargets.push({ region: 'Global', category: 'Movies & Shows' });
   }
 
+  // 7. Strict 18+ / Pornographic / Adult Content Filter
+  const nsfwCheck = checkNsfwContent({
+    url: cleanUrl,
+    name: cleanName,
+    reason: cleanReason,
+    tags: cleanTargets.map(t => t.category),
+  });
+
+  if (nsfwCheck.isNsfw) {
+    return NextResponse.json(
+      {
+        error: 'Adult or 18+ content is strictly prohibited on AllSiteHub. If this is a false positive, please contact our curation team on Discord or Telegram.',
+        isNsfw: true,
+        matchedTerm: nsfwCheck.matchedTerm,
+        reason: nsfwCheck.reason,
+      },
+      { status: 422 }
+    );
+  }
+
   const db = await readDB();
+  if (db.settings?.submissionsEnabled === false) {
+    return NextResponse.json(
+      { error: 'Website submissions are temporarily paused by the administrator.' },
+      { status: 403 }
+    );
+  }
   const newReq: SiteRequest = {
     id: generateId(),
     siteName: cleanName,
@@ -124,7 +151,7 @@ export async function POST(req: NextRequest) {
   };
 
   db.requests.push(newReq);
-  await writeDB(db);
+  await writeDB(db, { skipRevalidate: true, skipCloudflarePurge: true });
 
   return NextResponse.json(newReq, { status: 201 });
 }

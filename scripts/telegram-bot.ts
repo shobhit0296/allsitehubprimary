@@ -37,14 +37,14 @@ try {
 import {
   sendTelegramMessage,
   sendWelcomeAndCleanupOld,
-  buildWelcomeMessage,
+  type TelegramUpdate,
   buildInfoMessage,
   SITE_URL,
   TELEGRAM_BOT_TOKEN,
-  ensureTelegramWebhookActive,
+
 } from '../lib/telegram';
 
-const token = process.env.TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN || '8741338089:AAHTpVcV1teL3c-XUMSOLJPX1FoadkPSoAg';
+const token = process.env.TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN;
 
 if (!token) {
   console.error('❌ Please set TELEGRAM_BOT_TOKEN in your environment or .env.local');
@@ -54,17 +54,18 @@ if (!token) {
 const args = process.argv.slice(2);
 const isPollMode = args.includes('--poll') || args.includes('-p');
 const isRestoreMode = args.includes('--restore') || args.includes('-r');
-const isStatusMode = args.includes('--status') || args.includes('-s');
 
 const targetWebhookUrl = `${SITE_URL}/api/telegram/webhook`.replace(/^https?:\/\/allsitehub\.site/i, 'https://www.allsitehub.site');
 
 async function restoreWebhook(): Promise<boolean> {
+  if (!process.env.TELEGRAM_SECRET_TOKEN) return false;
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url: targetWebhookUrl,
+        secret_token: process.env.TELEGRAM_SECRET_TOKEN,
         allowed_updates: ['message', 'callback_query', 'chat_member', 'my_chat_member', 'chat_join_request'],
         drop_pending_updates: false,
       }),
@@ -181,7 +182,7 @@ if (isRestoreMode) {
         const res = await fetch(
           `https://api.telegram.org/bot${token}/getUpdates?offset=${offset}&timeout=30`,
         );
-        const data = (await res.json()) as { ok: boolean; result?: any[] };
+        const data = (await res.json()) as { ok: boolean; result?: TelegramUpdate[] };
 
         if (data.ok && Array.isArray(data.result)) {
           for (const update of data.result) {

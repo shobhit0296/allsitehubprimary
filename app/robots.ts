@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/siteConfig';
 
+export const dynamic = 'force-static';
 export const revalidate = 86400;
 
 export default function robots(): MetadataRoute.Robots {

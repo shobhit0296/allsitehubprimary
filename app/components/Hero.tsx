@@ -1,245 +1,350 @@
+'use client';
+
+import React, { useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import type { SocialLinks } from '@/lib/siteConfig';
+import { DEFAULT_SOCIAL_LINKS } from '@/lib/siteConfig';
+import type { HomepageConfig } from '@/lib/db';
+
 interface HeroProps {
   totalSites: number;
   totalCategories: number;
-  totalRegions: number;
-  regionFlag: string;
-  activeRegion: string;
-  filteredCount: number;
+  totalRegions?: number;
+  regionFlag?: string;
+  activeRegion?: string;
+  filteredCount?: number;
   totalUsers?: number;
+  socialLinks?: SocialLinks;
+  homepageConfig?: HomepageConfig;
 }
 
-export default function Hero({
+const subscribeDesktopFloat = (callback: () => void) => {
+  if (typeof window === 'undefined') return () => {};
+  const mqlPointer = window.matchMedia?.('(pointer: coarse)');
+  const mqlMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  window.addEventListener('resize', callback, { passive: true });
+  mqlPointer?.addEventListener?.('change', callback);
+  mqlMotion?.addEventListener?.('change', callback);
+  return () => {
+    window.removeEventListener('resize', callback);
+    mqlPointer?.removeEventListener?.('change', callback);
+    mqlMotion?.removeEventListener?.('change', callback);
+  };
+};
+
+const getDesktopFloatSnapshot = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.innerWidth >= 768 &&
+    !window.matchMedia?.('(pointer: coarse)').matches &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+};
+
+const getDesktopFloatServerSnapshot = (): boolean => false;
+
+const Hero = React.memo(function Hero({
   totalSites,
-  totalCategories,
-  totalRegions,
-  regionFlag,
-  activeRegion,
-  filteredCount,
-  totalUsers = 128450,
+  totalUsers = 1400000,
+  socialLinks = DEFAULT_SOCIAL_LINKS,
+  homepageConfig,
 }: HeroProps) {
+  // Enable continuous floating card animations only on non-coarse desktop viewports
+  // to avoid 5 simultaneous backdrop-filter compositor animations on mobile.
+  const enableFloat = useSyncExternalStore(
+    subscribeDesktopFloat,
+    getDesktopFloatSnapshot,
+    getDesktopFloatServerSnapshot,
+  );
+
   return (
     <section className="relative overflow-hidden w-full">
       {/* Background decor */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+      <div
+        className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
+        style={{
+          maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+        }}
+      >
         <div
-          className="absolute -top-[25%] -left-[12%] w-[75%] sm:w-[65%] h-[65%] blur-[120px] rounded-full transition-colors duration-500"
-          style={{ background: 'radial-gradient(circle, var(--primary) 0%, transparent 70%)', opacity: 0.2 }}
+          className="absolute -top-[25%] -left-[12%] w-[85%] sm:w-[80%] h-[75%] blur-none sm:blur-[140px] rounded-full transition-colors duration-500"
+          style={{ background: 'radial-gradient(circle, var(--primary) 0%, transparent 75%)', opacity: 0.14 }}
         />
         <div
-          className="absolute top-[25%] -right-[12%] w-[65%] sm:w-[55%] h-[55%] blur-[120px] rounded-full transition-colors duration-500"
-          style={{ background: 'radial-gradient(circle, var(--secondary) 0%, transparent 70%)', opacity: 0.18 }}
+          className="absolute top-[20%] -right-[12%] w-[80%] sm:w-[75%] h-[65%] blur-none sm:blur-[140px] rounded-full transition-colors duration-500"
+          style={{ background: 'radial-gradient(circle, var(--secondary) 0%, transparent 75%)', opacity: 0.12 }}
         />
         <div
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] sm:w-[80%] h-[30%] blur-[100px] rounded-full transition-colors duration-500"
-          style={{ background: 'radial-gradient(circle, var(--glow) 0%, transparent 70%)', opacity: 0.15 }}
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[95%] sm:w-[90%] h-[40%] blur-none sm:blur-[130px] rounded-full transition-colors duration-500"
+          style={{ background: 'radial-gradient(circle, var(--glow) 0%, transparent 75%)', opacity: 0.10 }}
         />
         <div className="absolute inset-0 bg-grid-lux opacity-[0.12] sm:opacity-[0.15]" />
       </div>
 
-      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-16 items-center page-offset-search lg:page-offset pb-10 sm:pb-16 lg:pb-28">
+      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-14 items-center page-offset pb-8 sm:pb-12 lg:pb-16">
         {/* Left — headline */}
         <div className="w-full min-w-0">
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full glass-lux mb-4 sm:mb-6 border border-white/10 max-w-full">
             <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-[var(--primary)] shrink-0" />
             <span className="text-[10px] sm:text-[11.5px] font-bold tracking-[0.08em] sm:tracking-[0.1em] uppercase text-[var(--text-accent)] truncate">
-              Website Discovery Platform
+              {homepageConfig?.heroBadge || 'Website Discovery Platform'}
             </span>
           </div>
 
           <h1 className="hero-title">
-            Discover Websites.
+            {homepageConfig?.heroTitleLine1 || 'Discover Websites.'}
             <br />
-            <span className="gradient-text">Search Smarter.</span>
+            <span className="gradient-text">{homepageConfig?.heroTitleLine2 || 'Search Smarter.'}</span>
           </h1>
 
           <p className="hero-subtitle">
-            AllSiteHub helps you discover useful websites across the internet. Search, explore and refine websites by category to quickly find the tools, resources and online platforms you&apos;re looking for.
+            {homepageConfig?.heroSubtitle || "AllSiteHub helps you discover useful websites across the internet. Search, explore and refine websites by category to quickly find the tools, resources and online platforms you're looking for."}
           </p>
 
-          {/* ── Community CTAs ── */}
-          {/* Phone view: Matte-finish 3-column logo-only community section */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-2.5 mb-5 w-full sm:hidden">
+          {/* ── Matte Community & Support Dock (Merged background finish) ── */}
+          <div className="matte-community-dock" role="navigation" aria-label="Community and support channels">
             {/* Discord */}
             <a
-              href="https://discord.gg/ZEMSvP2HX"
+              href={socialLinks?.discord || DEFAULT_SOCIAL_LINKS.discord}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center h-12 rounded-2xl bg-[#0b0c12]/90 border border-white/[0.08] hover:border-[#5865F2]/45 hover:bg-[#5865F2]/10 active:scale-95 transition-all duration-200 touch-manipulation shadow-[0_2px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] group"
-              aria-label="Discord Community"
-              title="Discord"
+              className="matte-comm-item matte-comm-item--discord group"
+              aria-label="Join Discord Community"
+              title="Join Discord Community"
             >
-              <span className="w-8 h-8 rounded-xl bg-[#5865F2]/15 border border-[#5865F2]/30 flex items-center justify-center text-[#5865F2] group-hover:scale-105 group-hover:bg-[#5865F2] group-hover:text-white transition-all duration-200">
+              <span className="matte-comm-icon-box">
                 <DiscordIcon />
+              </span>
+              <span className="matte-comm-text">
+                <span className="matte-comm-sub">Join</span>
+                <span className="matte-comm-name">Discord</span>
               </span>
             </a>
 
             {/* Telegram */}
             <a
-              href="https://t.me/+gWOCVAqtcXxkZDk9"
+              href={socialLinks?.telegram || DEFAULT_SOCIAL_LINKS.telegram}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center h-12 rounded-2xl bg-[#0b0c12]/90 border border-white/[0.08] hover:border-[#229ED9]/45 hover:bg-[#229ED9]/10 active:scale-95 transition-all duration-200 touch-manipulation shadow-[0_2px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] group"
-              aria-label="Telegram Channel"
-              title="Telegram"
+              className="matte-comm-item matte-comm-item--telegram group"
+              aria-label="Telegram Updates Channel"
+              title="Telegram Updates Channel"
             >
-              <span className="w-8 h-8 rounded-xl bg-[#229ED9]/15 border border-[#229ED9]/30 flex items-center justify-center text-[#229ED9] group-hover:scale-105 group-hover:bg-[#229ED9] group-hover:text-white transition-all duration-200">
+              <span className="matte-comm-icon-box">
                 <TelegramIcon />
+              </span>
+              <span className="matte-comm-text">
+                <span className="matte-comm-sub">Channel</span>
+                <span className="matte-comm-name">Telegram</span>
               </span>
             </a>
 
             {/* Reddit */}
             <a
-              href="https://www.reddit.com/user/allsitehub/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button"
+              href={socialLinks?.reddit || DEFAULT_SOCIAL_LINKS.reddit}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center h-12 rounded-2xl bg-[#0b0c12]/90 border border-white/[0.08] hover:border-[#FF4500]/45 hover:bg-[#FF4500]/10 active:scale-95 transition-all duration-200 touch-manipulation shadow-[0_2px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] group"
-              aria-label="Reddit Community"
-              title="Reddit"
+              className="matte-comm-item matte-comm-item--reddit group"
+              aria-label="Reddit Discussions"
+              title="Follow us on Reddit"
             >
-              <span className="w-8 h-8 rounded-xl bg-[#FF4500]/15 border border-[#FF4500]/30 flex items-center justify-center text-[#FF4500] group-hover:scale-105 group-hover:bg-[#FF4500] group-hover:text-white transition-all duration-200">
+              <span className="matte-comm-icon-box">
                 <RedditIcon />
               </span>
+              <span className="matte-comm-text">
+                <span className="matte-comm-sub">Follow</span>
+                <span className="matte-comm-name">Reddit</span>
+              </span>
             </a>
-          </div>
 
-          {/* Tablet/Desktop view (sm+): full inline CTA buttons */}
-          <div className="hidden sm:flex flex-row flex-wrap gap-3 mb-6 sm:mb-8 w-full">
-            {/* Discord */}
-            <a
-              href="https://discord.gg/ZEMSvP2HX"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-cta-btn social-cta-discord group w-auto min-w-[160px] touch-manipulation"
-              aria-label="Join our Discord community"
+            {/* Donate / Support */}
+            <Link
+              href="/support#donate"
+              prefetch={false}
+              data-no-ad="true"
+              className="matte-comm-item matte-comm-item--donate group"
+              aria-label="Support & Donate to AllSiteHub"
+              title="Support & Donate to AllSiteHub"
             >
-              <span className="social-cta-icon-wrap social-cta-discord-icon text-white">
-                <DiscordIcon />
+              <span className="matte-comm-icon-box">
+                <HeartIcon />
               </span>
-              <span className="flex flex-col items-start leading-tight">
-                <span className="text-[10.5px] font-semibold text-white/55 tracking-wide uppercase">Join us on</span>
-                <span className="text-[13.5px] font-bold text-white">Discord</span>
+              <span className="matte-comm-text">
+                <span className="matte-comm-sub">Support</span>
+                <span className="matte-comm-name">Donate</span>
               </span>
-              <span className="material-symbols-outlined text-white/35 text-[17px] ml-auto group-hover:translate-x-0.5 transition-transform duration-200">
-                arrow_forward
-              </span>
-            </a>
-
-            {/* Telegram */}
-            <a
-              href="https://t.me/+gWOCVAqtcXxkZDk9"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-cta-btn social-cta-telegram group w-auto min-w-[160px] touch-manipulation"
-              aria-label="Join our Telegram group"
-            >
-              <span className="social-cta-icon-wrap social-cta-telegram-icon text-white">
-                <TelegramIcon />
-              </span>
-              <span className="flex flex-col items-start leading-tight">
-                <span className="text-[10.5px] font-semibold text-white/55 tracking-wide uppercase">Join us on</span>
-                <span className="text-[13.5px] font-bold text-white">Telegram</span>
-              </span>
-              <span className="material-symbols-outlined text-white/35 text-[17px] ml-auto group-hover:translate-x-0.5 transition-transform duration-200">
-                arrow_forward
-              </span>
-            </a>
-
-            {/* Reddit */}
-            <a
-              href="https://www.reddit.com/user/allsitehub/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-cta-btn social-cta-reddit group w-auto min-w-[160px] touch-manipulation"
-              aria-label="Follow us on Reddit"
-            >
-              <span className="social-cta-icon-wrap social-cta-reddit-icon text-white">
-                <RedditIcon />
-              </span>
-              <span className="flex flex-col items-start leading-tight">
-                <span className="text-[10.5px] font-semibold text-white/55 tracking-wide uppercase">Follow us on</span>
-                <span className="text-[13.5px] font-bold text-white">Reddit</span>
-              </span>
-              <span className="material-symbols-outlined text-white/35 text-[17px] ml-auto group-hover:translate-x-0.5 transition-transform duration-200">
-                arrow_forward
-              </span>
-            </a>
-          </div>
-
-          {/* Region pill */}
-          <div className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-full px-3 py-1.5 text-[11px] sm:text-[12.5px] text-[var(--text-secondary)] max-w-full">
-            <span className="text-sm sm:text-base leading-none shrink-0">{regionFlag}</span>
-            <span className="w-px h-3 bg-white/15 shrink-0" />
-            <span className="truncate">
-              Showing <strong className="text-[var(--text-primary)] font-semibold">{activeRegion}</strong>
-              <span className="mx-1 text-white/20">·</span>
-              <strong className="text-blue-400 font-semibold">{filteredCount}</strong> sites
-            </span>
+            </Link>
           </div>
         </div>
 
         {/* Right — floating stat cards */}
-        <div className="relative w-full max-w-[360px] xs:max-w-sm sm:max-w-2xl lg:max-w-none mx-auto mt-0 lg:mt-0">
-          <div className="absolute inset-0 bg-blue-500/5 rounded-[36px] sm:rounded-[48px] rotate-2 blur-2xl pointer-events-none" />
-          <div className="relative flex items-center justify-center p-1">
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-3 w-full max-w-[360px] xs:max-w-sm sm:max-w-2xl lg:max-w-md animate-float-lux">
+        {homepageConfig?.showHeroStats !== false && (
+        <div className="relative w-full max-w-[400px] sm:max-w-[560px] md:max-w-2xl lg:max-w-none mx-auto mt-1 lg:mt-0">
+          <div className="relative flex items-center justify-center p-0.5 sm:p-1">
+            <div className={`grid grid-cols-2 auto-rows-fr items-stretch gap-2.5 sm:gap-3.5 w-full max-w-[344px] sm:max-w-[388px] lg:max-w-[408px]${enableFloat ? ' animate-float-lux' : ''}`}>
               {/* Card 1 — Total Sites */}
-              <div className="glass-lux p-3 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-white/10 card-hover-lux flex flex-col justify-between">
-                <div className="w-7 sm:w-9 h-7 sm:h-9 rounded-xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center mb-2 sm:mb-4 shrink-0">
-                  <span className="material-symbols-outlined text-blue-400 text-[16px] sm:text-[20px]">trending_up</span>
+              <div className={`glass-lux aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-white/15 card-hover-lux${enableFloat ? ' float-card-1' : ''} flex flex-col justify-between min-w-0`}>
+                <div className="flex items-center justify-between gap-1.5 mb-2">
+                  <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-blue-400 text-[18px] sm:text-[20px] w-[20px] h-[20px] leading-[20px] text-center overflow-hidden select-none">trending_up</span>
+                  </div>
+                  <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.06em] uppercase px-1.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300/90">
+                    Index
+                  </span>
                 </div>
-                <div>
-                  <div className="font-headline text-lg sm:text-3xl md:text-4xl font-extrabold mb-0.5 sm:mb-1 text-[var(--text-primary)] tracking-tight">
+                <div className="min-w-0">
+                  <div className="font-headline text-xl sm:text-2xl lg:text-[34px] font-extrabold mb-0.5 text-white tracking-tight leading-none">
                     {totalSites}+
                   </div>
-                  <div className="text-[9px] sm:text-[11px] font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--text-muted)] truncate">
+                  <div className="text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.05em] sm:tracking-[0.08em] uppercase text-white/60 truncate">
                     Total Sites
                   </div>
                 </div>
               </div>
 
-              {/* Card 2 — Categories */}
-              <div className="glass-lux-bright p-3 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-violet-500/25 sm:translate-y-3 md:translate-y-4 card-hover-lux flex flex-col justify-between">
-                <div className="w-7 sm:w-9 h-7 sm:h-9 rounded-xl bg-violet-500/15 border border-violet-500/25 flex items-center justify-center mb-2 sm:mb-4 shrink-0">
-                  <span className="material-symbols-outlined text-violet-400 text-[16px] sm:text-[20px]">category</span>
-                </div>
-                <div>
-                  <div className="font-headline text-lg sm:text-3xl md:text-4xl font-extrabold mb-0.5 sm:mb-1 text-[var(--text-primary)] tracking-tight">
-                    {totalCategories}
-                  </div>
-                  <div className="text-[9px] sm:text-[11px] font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--text-muted)] truncate">
-                    Categories
-                  </div>
-                </div>
-              </div>
+              {/* Card 2 — MoviesNet (Featured Search & Stream Platform) */}
+              <a
+                href="https://moviesnet.site/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-no-ad="true"
+                aria-label="Visit MoviesNet - Search Any Movie & Stream Directly"
+                className={`glass-lux-bright aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-amber-500/35 translate-y-2 lg:translate-y-3 card-hover-lux${enableFloat ? ' float-card-2' : ''} flex flex-col justify-between group cursor-pointer relative overflow-hidden transition-all duration-300 hover:border-amber-400/75 hover:shadow-[0_10px_36px_rgba(232,184,109,0.28)] select-none min-w-0`}
+              >
+                {/* Ambient gold glow */}
+                <div className="hidden sm:block absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-400/20 blur-xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
+                <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
 
-              {/* Card 3 — Regions */}
-              <div className="glass-lux-bright p-3 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-white/10 sm:-translate-y-2 card-hover-lux flex flex-col justify-between">
-                <div className="w-7 sm:w-9 h-7 sm:h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center mb-2 sm:mb-4 shrink-0">
-                  <span className="material-symbols-outlined text-cyan-400 text-[16px] sm:text-[20px]">language</span>
-                </div>
-                <div>
-                  <div className="font-headline text-lg sm:text-3xl md:text-4xl font-extrabold mb-0.5 sm:mb-1 text-[var(--text-primary)] tracking-tight">
-                    {totalRegions}
+                <div className="relative z-10 flex items-center justify-between gap-1.5 mb-2">
+                  <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-200 shadow-[0_0_14px_rgba(232,184,109,0.2)]">
+                    <svg width="18" height="18" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="hero-mn-gold" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                          <stop stopColor="#f2cc8a" />
+                          <stop offset="0.5" stopColor="#e8b86d" />
+                          <stop offset="1" stopColor="#c49a4a" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="19.5" cy="19.5" r="11.25" stroke="url(#hero-mn-gold)" strokeWidth="3.2" fill="rgba(232, 184, 109, 0.14)" />
+                      <path d="M13.8 25.2V14.8h2.65l3.05 4.75 3.05-4.75h2.65v10.4h-2.35v-6.1l-2.75 4.2h-1.6l-2.75-4.2v6.1H13.8Z" fill="#f8f4ec" />
+                      <path d="M27.8 27.8L36.2 36.2" stroke="url(#hero-mn-gold)" strokeWidth="3.4" strokeLinecap="round" />
+                    </svg>
                   </div>
-                  <div className="text-[9px] sm:text-[11px] font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--text-muted)] truncate">
-                    Regions
+                  <span className="inline-flex items-center gap-0.5 text-[8px] sm:text-[9px] font-bold tracking-[0.05em] uppercase px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 group-hover:bg-amber-400/25 transition-colors">
+                    <span>Open</span>
+                    <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                  </span>
+                </div>
+
+                <div className="relative z-10 min-w-0">
+                  <div className="font-headline text-[15px] sm:text-[18px] lg:text-[23px] font-extrabold mb-0.5 tracking-tight leading-none whitespace-nowrap">
+                    <span className="text-white">Movies</span>
+                    <span className="text-[#e8b86d]">Net</span>
+                  </div>
+                  <div className="text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.03em] sm:tracking-[0.06em] uppercase text-amber-200/85 truncate">
+                    Search &amp; Stream
                   </div>
                 </div>
-              </div>
+              </a>
+
+              {/* Card 3 — FreeWebStuff (Featured Curated Directory of 20,000+ Free Tools) */}
+              <a
+                href="https://freewebstuff.site/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-no-ad="true"
+                aria-label="Visit FreeWebStuff - Curated 20,000+ Free Tools & Software"
+                className={`glass-lux-bright aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-cyan-500/35 -translate-y-1 card-hover-lux${enableFloat ? ' float-card-3' : ''} flex flex-col justify-between group cursor-pointer relative overflow-hidden transition-all duration-300 hover:border-cyan-400/75 hover:shadow-[0_10px_36px_rgba(56,189,248,0.28)] select-none min-w-0`}
+              >
+                {/* Ambient cyan glow */}
+                <div className="hidden sm:block absolute -top-8 -right-8 w-24 h-24 rounded-full bg-cyan-400/20 blur-xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
+                <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
+
+                <div className="relative z-10 flex items-center justify-between gap-1.5 mb-2">
+                  <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-200 shadow-[0_0_14px_rgba(56,189,248,0.2)]">
+                    <svg viewBox="0 0 100 100" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <radialGradient id="cardThemePlanetGrad" cx="35%" cy="28%" r="70%">
+                          <stop offset="0%" stopColor="#2a374a" />
+                          <stop offset="25%" stopColor="#1e2838" />
+                          <stop offset="55%" stopColor="#131a26" />
+                          <stop offset="85%" stopColor="#0b0f17" />
+                          <stop offset="100%" stopColor="#070a10" />
+                        </radialGradient>
+                        <linearGradient id="cardThemeOrbitCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#38bdf8" />
+                          <stop offset="50%" stopColor="#0284c7" />
+                          <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.4" />
+                        </linearGradient>
+                        <linearGradient id="cardThemeOrbitSlate" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#0284c7" />
+                          <stop offset="50%" stopColor="#cbd5e1" stopOpacity="0.7" />
+                          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.3" />
+                        </linearGradient>
+                        <radialGradient id="cardThemeGlint" cx="35%" cy="28%" r="45%">
+                          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+                          <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.1" />
+                          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                        </radialGradient>
+                        <clipPath id="cardThemeFrontClip">
+                          <rect x="0" y="49" width="100" height="51" />
+                        </clipPath>
+                      </defs>
+                      <ellipse cx="50" cy="50" rx="44" ry="15" transform="rotate(-24 50 50)" stroke="url(#cardThemeOrbitSlate)" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+                      <ellipse cx="50" cy="50" rx="48" ry="17" transform="rotate(14 50 50)" stroke="url(#cardThemeOrbitCyan)" strokeWidth="3.4" strokeLinecap="round" />
+                      <circle cx="50" cy="50" r="24" fill="url(#cardThemePlanetGrad)" />
+                      <circle cx="50" cy="50" r="24" stroke="rgba(255, 255, 255, 0.2)" strokeWidth="1.2" />
+                      <circle cx="50" cy="50" r="24" fill="url(#cardThemeGlint)" />
+                      <g clipPath="url(#cardThemeFrontClip)">
+                        <ellipse cx="50" cy="50" rx="44" ry="15" transform="rotate(-24 50 50)" stroke="url(#cardThemeOrbitSlate)" strokeWidth="3.2" strokeLinecap="round" opacity="0.9" />
+                        <ellipse cx="50" cy="50" rx="48" ry="17" transform="rotate(14 50 50)" stroke="url(#cardThemeOrbitCyan)" strokeWidth="3.6" strokeLinecap="round" />
+                      </g>
+                      <circle cx="85" cy="38" r="3.2" fill="#38bdf8" />
+                      <circle cx="16" cy="62" r="2.8" fill="#cbd5e1" />
+                    </svg>
+                  </div>
+                  <span className="inline-flex items-center gap-0.5 text-[8px] sm:text-[9px] font-bold tracking-[0.05em] uppercase px-1.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 group-hover:bg-cyan-400/25 transition-colors">
+                    <span>Open</span>
+                    <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                  </span>
+                </div>
+
+                <div className="relative z-10 min-w-0">
+                  <div className="font-headline text-[15px] sm:text-[18px] lg:text-[23px] font-extrabold mb-0.5 tracking-tight leading-none whitespace-nowrap">
+                    <span className="text-white">FreeWeb</span>
+                    <span className="text-[#38bdf8]">Stuff</span>
+                  </div>
+                  <div className="text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.03em] sm:tracking-[0.06em] uppercase text-cyan-200/85 truncate">
+                    20,000+ Free Tools
+                  </div>
+                </div>
+              </a>
 
               {/* Card 4 — Active Users Till Now */}
-              <div className="glass-lux p-3 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-white/10 sm:translate-y-1 md:translate-y-2 card-hover-lux flex flex-col justify-between">
-                <div className="w-7 sm:w-9 h-7 sm:h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mb-2 sm:mb-4 shrink-0">
-                  <span className="material-symbols-outlined text-emerald-400 text-[16px] sm:text-[20px]">groups</span>
-                </div>
-                <div>
-                  <div
-                    className="font-headline text-lg sm:text-3xl md:text-4xl font-extrabold mb-0.5 sm:mb-1 text-[var(--text-primary)] tracking-tight"
-                    suppressHydrationWarning
-                  >
-                    {totalUsers.toLocaleString()}+
+              <div className={`glass-lux aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-white/15 translate-y-1 lg:translate-y-2 card-hover-lux${enableFloat ? ' float-card-4' : ''} flex flex-col justify-between min-w-0`}>
+                <div className="flex items-center justify-between gap-1.5 mb-2">
+                  <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-emerald-400 text-[18px] sm:text-[20px] w-[20px] h-[20px] leading-[20px] text-center overflow-hidden select-none">groups</span>
                   </div>
-                  <div className="text-[9px] sm:text-[11px] font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--text-muted)] truncate">
+                  <span className="inline-flex items-center gap-1 text-[8px] sm:text-[9px] font-bold tracking-[0.06em] uppercase px-1.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/20 text-emerald-300/90">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Live</span>
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <div
+                    className="font-headline text-xl sm:text-2xl lg:text-[34px] font-extrabold mb-0.5 text-white tracking-tight leading-none"
+                    suppressHydrationWarning
+                    title={`${totalUsers.toLocaleString()} all-time active users`}
+                  >
+                    {totalUsers >= 1_000_000
+                      ? `${(totalUsers / 1_000_000).toFixed(1)}M+`
+                      : totalUsers >= 1_000
+                      ? `${(totalUsers / 1_000).toFixed(1)}K+`
+                      : `${totalUsers.toLocaleString()}+`}
+                  </div>
+                  <div className="text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.05em] sm:tracking-[0.08em] uppercase text-white/60 truncate">
                     Active Users
                   </div>
                 </div>
@@ -247,10 +352,13 @@ export default function Hero({
             </div>
           </div>
         </div>
+        )}
       </div>
     </section>
   );
-}
+});
+
+export default Hero;
 
 function DiscordIcon() {
   return (
@@ -272,6 +380,14 @@ function RedditIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="shrink-0">
       <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.82 14.15c.036.244.055.492.055.744 0 3.019-3.517 5.47-7.856 5.47-4.34 0-7.857-2.451-7.857-5.47 0-.252.02-.5.055-.744-.542-.246-.92-.79-.92-1.424 0-.86.698-1.558 1.558-1.558.42 0 .8.166 1.08.437 1.062-.766 2.53-1.253 4.16-1.31l.848-3.99a.32.32 0 0 1 .38-.246l2.813.598a1.076 1.076 0 1 1-.086.512l-2.518-.535-.756 3.556c1.61.065 3.056.552 4.11 1.31.28-.27.66-.437 1.08-.437.86 0 1.558.698 1.558 1.558 0 .636-.38 1.183-.926 1.428zM8.16 14.06c-.68 0-1.24-.55-1.24-1.235 0-.686.56-1.246 1.24-1.246.686 0 1.245.56 1.245 1.246 0 .686-.56 1.235-1.245 1.235zm7.68 0c-.68 0-1.24-.55-1.24-1.235 0-.686.56-1.246 1.24-1.246.686 0 1.245.56 1.245 1.246 0 .686-.56 1.235-1.245 1.235zm-6.1 2.02c-.15-.15-.15-.393 0-.543a.386.386 0 0 1 .543 0c.686.686 2.033.75 2.42.75.386 0 1.75-.064 2.42-.75a.386.386 0 0 1 .543 0c.15.15.15.393 0 .543-.75.75-2.11.943-2.963.943-.85 0-2.21-.193-2.963-.943z" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
     </svg>
   );
 }

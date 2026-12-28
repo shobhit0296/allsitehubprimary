@@ -17,14 +17,29 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { autoFetch4KLogo, getCachedLogoPath, normalizeDomain } from '@/lib/logo-fetcher';
+import { isAdminRequest } from '@/lib/admin-auth';
+import { readDB } from '@/lib/db';
 
-// Simple in-memory cache to avoid hammering external sites on repeated requests.
-// In production with multiple serverless instances, each instance has its own cache
-// (acceptable — the disk cache in public/logos/ is the durable layer).
+// Bounded in-memory cache to avoid unbounded memory growth or repeated lookups.
 const memCache = new Map<string, { logo: string; source: string; at: number }>();
 const MEM_TTL_MS = 60 * 60 * 1000; // 1 hour
+const MAX_MEM_CACHE_ENTRIES = 500;
+
+function setMemCache(domain: string, entry: { logo: string; source: string }) {
+  if (memCache.size >= MAX_MEM_CACHE_ENTRIES) {
+    const oldestKey = memCache.keys().next().value;
+    if (oldestKey) memCache.delete(oldestKey);
+  }
+  memCache.set(domain, { ...entry, at: Date.now() });
+}
 
 export const runtime = 'nodejs'; // needs fs, https — cannot run on Edge
+
+const LOGO_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+  'CDN-Cache-Control': 'public, s-maxage=604800, stale-while-revalidate=2592000',
+  'Cloudflare-CDN-Cache-Control': 'public, max-age=2592000, stale-while-revalidate=2592000',
+};
 
 export async function GET(req: NextRequest) {
   const rawUrl = req.nextUrl.searchParams.get('url') ?? req.nextUrl.searchParams.get('domain');
@@ -48,7 +63,7 @@ export async function GET(req: NextRequest) {
   if (cached && Date.now() - cached.at < MEM_TTL_MS) {
     return NextResponse.json(
       { success: true, logo: cached.logo, source: cached.source, cached: true },
-      { headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' } },
+      { headers: LOGO_CACHE_HEADERS },
     );
   }
 
@@ -56,35 +71,55 @@ export async function GET(req: NextRequest) {
   const localPath = getCachedLogoPath(domain);
   if (localPath) {
     const result = { logo: localPath, source: 'local-cache' as const };
-    memCache.set(domain, { ...result, at: Date.now() });
+    setMemCache(domain, result);
     return NextResponse.json(
       { success: true, ...result },
-      { headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' } },
+      { headers: LOGO_CACHE_HEADERS },
     );
   }
 
-  // 3. Try to fetch and cache the logo server-side
+  // 3. Check stored site faviconUrl in DB (zero external network cost)
   try {
-    const fetched = await autoFetch4KLogo(domain);
-    if (fetched) {
-      const result = { logo: fetched, source: 'fetched' as const };
-      memCache.set(domain, { ...result, at: Date.now() });
+    const db = await readDB();
+    const matched = db.sites.find((s) => normalizeDomain(s.domain || s.url) === domain);
+    if (matched?.faviconUrl) {
+      const result = { logo: matched.faviconUrl, source: 'db-cache' as const };
+      setMemCache(domain, result);
       return NextResponse.json(
         { success: true, ...result },
-        { headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' } },
+        { headers: LOGO_CACHE_HEADERS },
       );
     }
   } catch {
-    // Fetch failed — fall through to external fallback
+    // ignore DB lookup error
   }
 
-  // 4. External fallback: return a Google Favicons API URL (no local download)
+  // 4. Only scrape external domains when writable in local dev or requested by an authenticated admin
+  const canScrape =
+    (process.env.NODE_ENV === 'development' && !process.env.VERCEL) || isAdminRequest(req);
+  if (canScrape) {
+    try {
+      const fetched = await autoFetch4KLogo(domain);
+      if (fetched) {
+        const result = { logo: fetched, source: 'fetched' as const };
+        setMemCache(domain, result);
+        return NextResponse.json(
+          { success: true, ...result },
+          { headers: LOGO_CACHE_HEADERS },
+        );
+      }
+    } catch {
+      // Fetch failed — fall through to external fallback
+    }
+  }
+
+  // 5. External fallback: return Google Favicons API URL immediately (0ms server CPU)
   const googleLogo = `https://www.google.com/s2/favicons?domain=${domain}&sz=256`;
   const fallbackResult = { logo: googleLogo, source: 'google-favicon' as const };
-  memCache.set(domain, { ...fallbackResult, at: Date.now() });
+  setMemCache(domain, fallbackResult);
 
   return NextResponse.json(
     { success: true, ...fallbackResult },
-    { headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' } },
+    { headers: LOGO_CACHE_HEADERS },
   );
 }

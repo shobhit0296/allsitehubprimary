@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 96" width="660" height="192">
+    <defs>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff59d"/>
+        <stop offset="45%" stop-color="#fdd835"/>
+        <stop offset="100%" stop-color="#f57f17"/>
+      </linearGradient>
+      <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#fdd835" flood-opacity="0.45"/>
+      </filter>
+    </defs>
+
+    <!-- Centered / Tight Content Group -->
+    <g transform="translate(6, 0)">
+      <!-- Golden Shield Crest Emblem -->
+      <g transform="translate(0, 0)">
+        <circle cx="48" cy="48" r="44" fill="url(#goldGrad)" filter="url(#goldGlow)"/>
+        <circle cx="48" cy="48" r="38" fill="#0f1118"/>
+        <circle cx="48" cy="48" r="33" fill="url(#goldGrad)"/>
+
+        <!-- Dark Visor / Mask shape -->
+        <path d="M 27 34 C 27 28, 69 28, 69 34 C 69 48, 60 62, 48 66 C 36 62, 27 48, 27 34 Z" fill="#0f1118"/>
+        <!-- Angled golden eye slits -->
+        <polygon points="33,38 44,43 43,47 32,42" fill="url(#goldGrad)"/>
+        <polygon points="63,38 52,43 53,47 64,42" fill="url(#goldGrad)"/>
+        <!-- Ventilator line -->
+        <line x1="42" y1="56" x2="54" y2="56" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- Typography: KAA + KICKASSANIME -->
+      <text x="110" y="60" font-family="system-ui, -apple-system, 'Sora', sans-serif" font-size="64" font-weight="900" fill="url(#goldGrad)" letter-spacing="0.03em" filter="url(#goldGlow)">KAA</text>
+      
+      <!-- Subtitle: KICKASSANIME -->
+      <g transform="translate(112, 70)">
+        <rect x="0" y="0" width="180" height="18" rx="5" fill="rgba(253, 216, 53, 0.12)" stroke="rgba(253, 216, 53, 0.28)" stroke-width="1"/>
+        <text x="90" y="13" font-family="system-ui, sans-serif" font-size="10.5" font-weight="900" fill="#fdd835" letter-spacing="0.18em" text-anchor="middle">KICKASSANIME</text>
+      </g>
+    </g>
+  </svg>

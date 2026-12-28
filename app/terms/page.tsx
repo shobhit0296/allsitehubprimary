@@ -6,6 +6,9 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import JsonLd from '../components/JsonLd';
 import { siteConfig } from '@/lib/siteConfig';
 
+export const dynamic = 'force-static';
+export const revalidate = 604800; // 7 days
+
 export const metadata: Metadata = {
   title: 'Terms of Service — AllSiteHub',
   description:
@@ -93,7 +96,7 @@ export default function TermsPage() {
             <h2 className="text-lg font-bold text-[var(--text-primary)]">3. Copyright & DMCA Compliance</h2>
             <p>
               AllSiteHub respects the intellectual property rights of creators and content owners. In accordance with the Digital Millennium Copyright Act (DMCA), we expeditiously process notices of alleged copyright infringement. If you believe your copyrighted work is indexed in our directory inappropriately, please review our detailed takedown procedure on our{' '}
-              <Link href="/dmca" className="text-blue-400 hover:underline font-semibold">DMCA Policy Page</Link>.
+              <Link href="/dmca" prefetch={false} className="text-blue-400 hover:underline font-semibold">DMCA Policy Page</Link>.
             </p>
           </section>
 
@@ -113,7 +116,7 @@ export default function TermsPage() {
             <h2 className="text-lg font-bold text-[var(--text-primary)]">5. Editorial Discretion & Verification Standards</h2>
             <p>
               Inclusion of any website in the AllSiteHub directory is governed by our editorial guidelines detailed in our{' '}
-              <Link href="/how-we-review-websites" className="text-blue-400 hover:underline font-semibold">Website Review Methodology</Link>. We reserve the absolute right to accept, reject, label, modify categorization, or delist any website at our discretion without prior notice.
+              <Link href="/how-we-review-websites" prefetch={false} className="text-blue-400 hover:underline font-semibold">Website Review Methodology</Link>. We reserve the absolute right to accept, reject, label, modify categorization, or delist any website at our discretion without prior notice.
             </p>
           </section>
 

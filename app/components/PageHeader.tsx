@@ -3,10 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ThemeNavOption from './ThemeNavOption';
+import TopSupportBanner from './TopSupportBanner';
+import { DEFAULT_SOCIAL_LINKS } from '@/lib/siteConfig';
+import { usePublicConfig } from './PublicConfigProvider';
 
 const NAV_LINKS = [
   ['Home', '/'],
-  ['Collections', '/collections'],
+  ['Benefits', '/benefits'],
   ['Methodology', '/how-we-review-websites'],
   ['About', '/about'],
   ['Request', '/request'],
@@ -17,10 +20,11 @@ type ActivePage = string;
 
 export default function PageHeader({ active }: { active?: ActivePage }) {
   const [scrolled, setScrolled] = useState(false);
+  const { socialLinks: social, donationPageEnabled } = usePublicConfig();
 
   useEffect(() => {
     let prev = typeof window !== 'undefined' ? window.scrollY > 12 : false;
-    setScrolled(prev);
+    const frame = requestAnimationFrame(() => setScrolled(prev));
     const onScroll = () => {
       const next = window.scrollY > 12;
       if (next !== prev) {
@@ -29,31 +33,30 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="nav-inner">
         {/* ── Logo ── hard refresh on click / touch */}
-        <a
+        <Link
           href="/"
           className="nav-logo-link shrink-0 select-none touch-manipulation cursor-pointer"
           onClick={e => {
-            e.preventDefault();
-            if (typeof window !== 'undefined') {
-              if (window.location.pathname === '/') {
-                window.location.reload();
-              } else {
-                window.location.href = '/';
-              }
+            if (window.location.pathname === '/' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+              e.preventDefault();
+              window.location.reload();
             }
           }}
           aria-label="AllSiteHub — refresh and go to homepage"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/icon.svg"
+            src="/icon.svg?v=20261020"
             alt="AllSiteHub logo"
             width={28}
             height={28}
@@ -62,41 +65,52 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
           <span className="nav-logo-text">
             All<span className="nav-logo-accent">Site</span>Hub
           </span>
-        </a>
+        </Link>
 
         <span className="nav-divider hidden md:block" aria-hidden="true" />
 
         <nav className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
-          {NAV_LINKS.map(([label, href]) => (
-            <Link
-              key={label}
-              href={href}
-              className={`nav-pill-link${label === active ? ' is-active' : ''}`}
-            >
-              {label}
-            </Link>
-          ))}
+          {NAV_LINKS.map(([label, href]) => {
+            const isActive = label === active;
+            return (
+              <Link
+                key={label}
+                href={href}
+                prefetch={false}
+                className={`nav-pill-link${isActive ? ' is-active' : ''}`}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex-1 min-w-0" />
 
-        {/* ── Right cluster — always visible with Live Directory Status & Theme Option ── */}
-        <div className="nav-right-cluster">
-          {/* 🟢 Live directory status pill */}
-          <div
-            className="nav-online-pill"
-            title="AllSiteHub Live Directory — Verified & Continuously Updated"
-          >
-            <span className="nav-online-dot" />
-            <span className="nav-online-count">Live</span>
-            <span className="nav-online-label">Directory</span>
+        {/* ── Right cluster — always visible with Live Directory Status & Theme Option in HUD Box ── */}
+        <div className="nav-right-cluster flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <TopSupportBanner initialEnabled={donationPageEnabled} />
+
+          <div className="nav-hud-box">
+            {/* 🟢 Live directory status pill */}
+            <div
+              className="nav-online-pill"
+              title="AllSiteHub Live Directory — Verified & Continuously Updated"
+            >
+              <span className="nav-online-dot" />
+              <span className="nav-online-count">Live</span>
+              <span className="nav-online-label">Directory</span>
+            </div>
+
+            {/* ╵ Vertical Hairline Divider */}
+            <span className="nav-hud-divider" aria-hidden="true" />
+
+            {/* 🎨 Theme Option in Top Navigation */}
+            <ThemeNavOption />
           </div>
 
-          {/* 🎨 Theme Option in Top Navigation */}
-          <ThemeNavOption />
-
           <a
-            href="https://discord.gg/ZEMSvP2HX"
+            href={social.discord || DEFAULT_SOCIAL_LINKS.discord}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Join our Discord"
@@ -106,7 +120,7 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
           </a>
 
           <a
-            href="https://t.me/+gWOCVAqtcXxkZDk9"
+            href={social.telegram || DEFAULT_SOCIAL_LINKS.telegram}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Join our Telegram"
@@ -117,6 +131,7 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
 
           <Link
             href="/"
+            prefetch={false}
             className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] border border-white/12 bg-white/[0.05] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:text-[var(--text-primary)] hover:border-white/22 hover:bg-white/[0.08] transition-all duration-300"
           >
             Browse sites

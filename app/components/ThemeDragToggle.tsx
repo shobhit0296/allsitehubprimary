@@ -3,26 +3,29 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { THEMES, applyThemeGlobal, type ThemeOption } from '@/lib/theme';
 
-export default function ThemeDragToggle({ compact = false }: { compact?: boolean }) {
-  const [activeTheme, setActiveTheme] = useState<string>('cosmic');
+export default function ThemeDragToggle() {
+  const [activeTheme, setActiveTheme] = useState<string>('stealth');
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [dragProgress, setDragProgress] = useState<number>(0);
   const trackRef = useRef<HTMLDivElement>(null);
 
   // Initialize theme from document or localStorage
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('allSiteHub_theme');
-      const initial = saved || document.documentElement.getAttribute('data-theme') || 'cosmic';
-      if (THEMES.some(t => t.id === initial)) {
-        setActiveTheme(initial);
-        applyThemeGlobal(initial);
-        const idx = THEMES.findIndex(t => t.id === initial);
-        if (idx !== -1) setDragProgress(idx / (THEMES.length - 1));
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem('allSiteHub_theme');
+        const initial = (saved && THEMES.some(t => t.id === saved)) ? saved : 'cosmic';
+        if (THEMES.some(t => t.id === initial)) {
+          setActiveTheme(initial);
+          applyThemeGlobal(initial);
+          const idx = THEMES.findIndex(t => t.id === initial);
+          if (idx !== -1) setDragProgress(idx / (THEMES.length - 1));
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // Listen for global theme changes

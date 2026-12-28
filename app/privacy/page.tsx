@@ -6,6 +6,9 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import JsonLd from '../components/JsonLd';
 import { siteConfig } from '@/lib/siteConfig';
 
+export const dynamic = 'force-static';
+export const revalidate = 604800; // 7 days
+
 export const metadata: Metadata = {
   title: 'Privacy Policy — AllSiteHub',
   description:
@@ -71,7 +74,7 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-[var(--text-primary)]">1. Overview</h2>
             <p>
               Welcome to <strong>{siteConfig.name}</strong> (&ldquo;AllSiteHub&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), accessible at{' '}
-              <Link href="/" className="text-blue-400 hover:underline">{siteConfig.url}</Link>. We respect your personal privacy and are committed to maintaining transparent data practices. This Privacy Policy details the types of information collected when you browse our website discovery directory and explains how that information is utilized.
+              <Link href="/" prefetch={false} className="text-blue-400 hover:underline">{siteConfig.url}</Link>. We respect your personal privacy and are committed to maintaining transparent data practices. This Privacy Policy details the types of information collected when you browse our website discovery directory and explains how that information is utilized.
             </p>
           </section>
 

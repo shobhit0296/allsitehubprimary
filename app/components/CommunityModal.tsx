@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { usePublicConfig } from './PublicConfigProvider';
 
-const DISCORD_URL = 'https://discord.gg/ZEMSvP2HX';
-const TELEGRAM_URL = 'https://t.me/+gWOCVAqtcXxkZDk9';
-const REDDIT_URL =
+const DEFAULT_DISCORD = 'https://discord.gg/XCdUpWyxG';
+const DEFAULT_TELEGRAM = 'https://t.me/+gWOCVAqtcXxkZDk9';
+const DEFAULT_REDDIT =
   'https://www.reddit.com/user/allsitehub/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button';
+const DEFAULT_DISCORD_HELP = 'https://discord.com/users/1489691541126774857';
 
 const STORAGE_KEY = 'ash_community_popup_closed';
 
@@ -20,9 +23,24 @@ export function openCommunityModal() {
 
 export default function CommunityModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const isDonationRoute =
+    pathname === '/donate' ||
+    pathname?.startsWith('/donate') ||
+    pathname === '/support' ||
+    pathname?.startsWith('/support');
+  const { socialLinks: ctxSocial } = usePublicConfig();
+  const socialLinks = {
+    discord: ctxSocial.discord || DEFAULT_DISCORD,
+    telegram: ctxSocial.telegram || DEFAULT_TELEGRAM,
+    reddit: ctxSocial.reddit || DEFAULT_REDDIT,
+    discordHelp: ctxSocial.discordHelp || DEFAULT_DISCORD_HELP,
+  };
 
   useEffect(() => {
     // 1. Auto-show popup 5s after mount in production if not previously dismissed in this session
+    // Never auto-open on /donate or /support routes so payment buttons are never interrupted.
+    if (isDonationRoute) return;
     try {
       if (process.env.NODE_ENV === 'development') return; // Don't interrupt local development
       const isDismissed = sessionStorage.getItem(STORAGE_KEY);
@@ -35,7 +53,7 @@ export default function CommunityModal() {
     } catch {
       // ignore
     }
-  }, []);
+  }, [isDonationRoute]);
 
   useEffect(() => {
     // 2. Global event listener so buttons across the site can open the modal anytime
@@ -132,7 +150,7 @@ export default function CommunityModal() {
         <div className="w-full rounded-2xl bg-[#111118]/80 border border-white/[0.08] divide-y divide-white/[0.05] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] mb-4 text-left">
           {/* Discord */}
           <a
-            href={DISCORD_URL}
+            href={socialLinks.discord}
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleClose}
@@ -156,7 +174,7 @@ export default function CommunityModal() {
 
           {/* Telegram */}
           <a
-            href={TELEGRAM_URL}
+            href={socialLinks.telegram}
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleClose}
@@ -180,7 +198,7 @@ export default function CommunityModal() {
 
           {/* Reddit */}
           <a
-            href={REDDIT_URL}
+            href={socialLinks.reddit}
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleClose}
@@ -198,6 +216,32 @@ export default function CommunityModal() {
               </div>
             </div>
             <span className="text-[#FF4500] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-xs font-bold">
+              ↗
+            </span>
+          </a>
+
+          {/* Discord Help Desk */}
+          <a
+            href={socialLinks.discordHelp || DEFAULT_DISCORD_HELP}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleClose}
+            className="flex items-center justify-between px-3.5 py-2.5 hover:bg-emerald-500/10 transition-colors duration-150 group cursor-pointer bg-white/[0.02]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-black transition-colors">
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                </svg>
+              </div>
+              <div>
+                <div className="text-[13.5px] font-bold text-[#e2e2ec] group-hover:text-emerald-400 transition-colors">
+                  Discord Help Desk (Direct DM)
+                </div>
+                <div className="text-[11px] text-[#71717a]">1-on-1 support for payments & verification</div>
+              </div>
+            </div>
+            <span className="text-emerald-400 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-xs font-bold">
               ↗
             </span>
           </a>

@@ -17,7 +17,7 @@ chrome.stdout.on('data', data => {
   html += data.toString();
 });
 
-chrome.stderr.on('data', data => {
+chrome.stderr.on('data', () => {
   // console.error('stderr:', data.toString());
 });
 

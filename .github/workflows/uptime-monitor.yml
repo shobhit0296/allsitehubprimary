@@ -1,8 +1,9 @@
-name: 30-Minute Uptime Sentinel
+name: Uptime Sentinel
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    # Low-frequency check (every 6 hours) so we never burn GitHub/Vercel quota
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
@@ -13,4 +14,5 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          echo "Probing website services every 30 minutes..."
+          # Keep probes edge-cached (never hit dynamic Vercel API endpoints)
+          echo "Probing edge-cached website services every 6 hours..."

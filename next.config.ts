@@ -34,7 +34,12 @@ const ContentSecurityPolicy = `
     https://*.vaimucuvikuwu.net
     https://*.auqot.com
     https://*.ekhay.com
-    https://*.ay267.com;
+    https://*.ay267.com
+    https://d3qz54uw3vi4mp.cloudfront.net
+    https://werefilledwit.org
+    https://*.werefilledwit.org
+    https://eartismadeofl.org
+    https://*.eartismadeofl.org;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data: blob: https:
     https://www.google.com
@@ -113,10 +118,13 @@ const ContentSecurityPolicy = `
 `.replace(/\s{2,}/g, ' ').trim();
 
 const nextConfig: NextConfig = {
+  compress: true,
+  poweredByHeader: false,
   turbopack: {
     root: path.resolve(__dirname),
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
@@ -160,13 +168,37 @@ const nextConfig: NextConfig = {
           { key: "Cloudflare-CDN-Cache-Control", value: "no-store" },
         ],
       },
-      // ─── Sites data API: 15s Edge CDN micro-cache (purged on writeDB) ───
+      // ─── Sites, Social, Settings & Donations APIs: Durable 30-day Cloudflare cache (purged instantly on writeDB) ───
       {
-        source: "/api/sites",
+        source: "/api/social",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=0, s-maxage=15, stale-while-revalidate=60" },
-          { key: "CDN-Cache-Control", value: "public, s-maxage=15, stale-while-revalidate=60" },
-          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=15, stale-while-revalidate=60" },
+          { key: "Cache-Control", value: "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+        ],
+      },
+      {
+        source: "/api/donations",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+        ],
+      },
+      {
+        source: "/api/settings",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=1800, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+        ],
+      },
+      {
+        source: "/api/ads",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
         ],
       },
       {
@@ -185,59 +217,157 @@ const nextConfig: NextConfig = {
           { key: "Cloudflare-CDN-Cache-Control", value: "no-store" },
         ],
       },
-      // ─── Logos: immutable 1-year cache ───
+      // ─── Logos & Static Images: immutable 1-year cache on Browser, Vercel Edge, and Cloudflare ───
       {
         source: "/logos/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "CDN-Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
-
-      // ─── Root Static Icons & Assets: 30-day edge cache ───
       {
-        source: "/(favicon.ico|apple-touch-icon.png|icon.png|icon.svg|next.svg|vercel.svg|globe.svg|file.svg|window.svg|logo.png|logo-512.png)",
+        source: "/images/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "CDN-Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
-      // ─── Static Info & Legal Pages: 24h Edge cache ───
       {
-        source: "/:path(about|dmca|how-we-review-websites|privacy|terms|request)",
+        source: "/js/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=604800, stale-while-revalidate=2592000" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+        ],
+      },
+      // ─── Root Static Icons & Assets: 1-year immutable edge cache ───
+      {
+        source: "/:file(favicon\\.ico|apple-touch-icon\\.png|icon\\.png|icon\\.svg|next\\.svg|vercel\\.svg|globe\\.svg|file\\.svg|window\\.svg|logo\\.png|logo-512\\.png)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "CDN-Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      // ─── Web App Manifest: 30-day Cloudflare cache ───
+      {
+        source: "/manifest.webmanifest",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=604800, stale-while-revalidate=2592000" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+        ],
+      },
+      // ─── Search & Bot Manifests: 30-day Cloudflare Edge cache ───
+      {
+        source: "/:file(sitemap\\.xml|robots\\.txt|ads\\.txt)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+        ],
+      },
+      // ─── Static Info & Legal Pages: 30-day Cloudflare Edge cache ───
+      {
+        source: "/:path(about|dmca|how-we-review-websites|privacy|terms|request|collections)",
         headers: [
           { key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
           { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
-          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
         ],
       },
-      // ─── Directory Content Pages: 60s Edge CDN micro-cache with stale-while-revalidate ───
+      // ─── Directory Content Pages: 30-day Cloudflare Edge CDN (purged on DB updates) ───
       {
         source: "/",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=0, s-maxage=60, stale-while-revalidate=120" },
-          { key: "CDN-Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=120" },
-          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, stale-while-revalidate=120" },
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=60, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=60, must-revalidate" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, must-revalidate" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
         ],
       },
       {
-        source: "/:path(category.*|site.*|collections.*|recent)",
+        source: "/recent",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=0, s-maxage=60, stale-while-revalidate=120" },
-          { key: "CDN-Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=120" },
-          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, stale-while-revalidate=120" },
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=60, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=60, must-revalidate" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, must-revalidate" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
         ],
       },
-      // ─── Logo API: 7-day Edge CDN cache ───
+      {
+        source: "/category/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=60, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=60, must-revalidate" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, must-revalidate" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
+        ],
+      },
+      {
+        source: "/site/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=7200, s-maxage=60, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=60, must-revalidate" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, must-revalidate" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
+        ],
+      },
+      {
+        source: "/collections/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=7200, s-maxage=60, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=60, must-revalidate" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=60, must-revalidate" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
+        ],
+      },
+      {
+        source: "/support",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=7200, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
+        ],
+      },
+      {
+        source: "/donate",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=7200, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
+        ],
+      },
+      {
+        source: "/benefits",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=7200, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
+          { key: "Vary", value: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Accept" },
+        ],
+      },
+      // ─── Logo API: 30-day Edge & Cloudflare CDN cache ───
       {
         source: "/api/logo",
         headers: [
-          { key: "Cache-Control", value: "public, s-maxage=604800, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=604800, stale-while-revalidate=2592000" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=2592000" },
         ],
       },
-      // ─── Visitor stats API: 5-min Edge cache ───
+      // ─── Visitor stats API: 24-hour Edge & Cloudflare CDN cache ───
       {
         source: "/api/stats/visitors",
         headers: [
-          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },
+          { key: "Cache-Control", value: "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "CDN-Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=604800" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
         ],
       },
       // ─── Security headers for all routes ───
@@ -264,6 +394,7 @@ const nextConfig: NextConfig = {
       { source: '/privacy-policy', destination: '/privacy', permanent: true },
       { source: '/terms-of-service', destination: '/terms', permanent: true },
       { source: '/terms-and-conditions', destination: '/terms', permanent: true },
+      { source: '/support/benefits', destination: '/benefits', permanent: true },
     ];
   },
 };

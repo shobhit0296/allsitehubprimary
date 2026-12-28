@@ -4,7 +4,6 @@
  * Usage: node scripts/fetch-missing-logos.mjs
  */
 
-import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
@@ -12,10 +11,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 
 // Patch process.cwd() to return project root
-const origCwd = process.cwd.bind(process);
+
 process.cwd = () => projectRoot;
 
-const require = createRequire(import.meta.url);
+
 
 // Load the compiled logo-fetcher via ts-node equivalent using require with tsx
 // Since we can't easily run TS directly, let's inline the logic using the compiled .next output

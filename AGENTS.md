@@ -20,15 +20,16 @@ The following advertising networks, scripts, and banner placements are strictly 
 
 4. **Adsterra Ads**:
    - Popunder Redirection: `#adsterra-popunder` (`https://bibleearthquake.com/af/43/a8/af43a8a497a35fa461a277ea55d8898a.js`).
-   - Native Banner Cards: `NativeAdCard` (`container-36a34e7c2d7095493196dd10bc56ad23`).
-   - Status: ALWAYS ACTIVE on public routes.
+   - Native Banner Cards: PERMANENTLY REMOVED per user directive to eliminate 16,000 low-CPM dead impressions and prevent CPM dilution.
+   - Social Bar: STRICTLY FORBIDDEN & PERMANENTLY DISABLED. Never inject or activate Social Bar scripts.
+   - Status: Popunder ALWAYS ACTIVE on public routes. Native Cards & Social Bar REMOVED.
 
 # CRITICAL DEPLOYMENT POLICY: STRICT VERCEL & GITHUB TARGETING
 This codebase (`AllSiteHub`) must ONLY ever be pushed and deployed to the following designated Git repository and Vercel project, even if you or the user log into other Vercel or GitHub accounts:
 
 - **GitHub Remote (`origin`)**: `https://github.com/shobhit0296/allsitehubprimary.git` (branch: `main`)
-- **Vercel Project ID**: `prj_v8mQeRCioyLViMYBiLOLJ31j6RpF`
-- **Vercel Team/Org ID**: `team_nd7r69HKQeVvjuTywupQEJ5x`
+- **Vercel Project ID**: `prj_eVBeQT9wWXn2xdGeRiImS92llzi2`
+- **Vercel Team/Org ID**: `team_1D0GbgEHuz6MJGDOF6Wpw2rF`
 - **Vercel Project Name**: `allsitehub`
 - **Production Domain**: `https://www.allsitehub.site/`
 - **Deployment Process**: Always use `npm run deploy` / `npm run live`. It reads the explicit `VERCEL_TOKEN` configured in `.env.local` so it is locked to this exact project and will never push to or overwrite any other Vercel account or project.

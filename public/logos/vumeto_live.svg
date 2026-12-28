@@ -1,0 +1,64 @@
+<svg width="800" height="240" viewBox="0 0 800 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Vibrant Electric Violet-Purple Gradient -->
+    <linearGradient id="vumetoIconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC" />
+      <stop offset="50%" stop-color="#9869FA" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+
+    <!-- Glowing Text Purple Gradient -->
+    <linearGradient id="vumetoTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#9869FA" />
+    </linearGradient>
+
+    <!-- Icon Drop Shadow & Glow -->
+    <filter id="vumetoIconGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#9869FA" flood-opacity="0.55"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="4" flood-color="#7C3AED" flood-opacity="0.8"/>
+    </filter>
+
+    <!-- Text Glow -->
+    <filter id="vumetoTextGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#9869FA" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Group Centered Horizontally (X: 60 to 740) -->
+  <g transform="translate(60, 45)">
+    <!-- ── 1. The Purple Rounded Squircle Icon (150x150) ── -->
+    <g filter="url(#vumetoIconGlow)">
+      <rect x="0" y="0" width="150" height="150" rx="38" fill="url(#vumetoIconGrad)" />
+      <!-- Subtle top inner highlight ring -->
+      <rect x="2" y="2" width="146" height="146" rx="36" stroke="rgba(255, 255, 255, 0.45)" stroke-width="2.5" fill="none" />
+      
+      <!-- Crisp White Official Vumeto Geometric Faceted Symbol -->
+      <g transform="translate(75, 75) scale(0.68) translate(-160, -160)">
+        <path d="M95 84H138L160 121 182 84H225L247 121 225 160H182L204 198 182 236H138L116 198 138 160H95L73 121Z" fill="#FFFFFF"/>
+        <!-- Inner Diamond Play Triangle -->
+        <polygon points="172,160 152,146 152,174" fill="#7C3AED"/>
+      </g>
+    </g>
+
+    <!-- ── 2. The High-Impact Brand Typography "VUMETO" ── -->
+    <g transform="translate(185, 96)">
+      <!-- "VUM" in Crisp Solid White -->
+      <text x="0" y="0" font-family="system-ui, -apple-system, 'Montserrat', 'Inter', 'Segoe UI', sans-serif" font-size="106" font-weight="950" fill="#FFFFFF" letter-spacing="-0.02em">VUM</text>
+      
+      <!-- "ETO" in Electric Neon Purple with Glow -->
+      <text x="264" y="0" font-family="system-ui, -apple-system, 'Montserrat', 'Inter', 'Segoe UI', sans-serif" font-size="106" font-weight="950" fill="url(#vumetoTextGrad)" filter="url(#vumetoTextGlow)" letter-spacing="-0.02em">ETO</text>
+
+      <!-- ── 3. Sleek Glowing Subtitle Bar (Like CINEZO / ARROWTV) ── -->
+      <g transform="translate(4, 24)">
+        <!-- Glowing Laser Line Track -->
+        <rect x="0" y="0" width="220" height="4" rx="2" fill="rgba(152, 105, 250, 0.35)" />
+        <!-- Neon Laser Core -->
+        <rect x="0" y="0" width="90" height="4" rx="2" fill="url(#vumetoIconGrad)" filter="url(#vumetoIconGlow)" />
+        
+        <!-- Subtitle Text -->
+        <text x="10" y="24" font-family="system-ui, -apple-system, 'Inter', 'Segoe UI', sans-serif" font-size="19" font-weight="800" fill="#C4B5FD" letter-spacing="0.22em" opacity="0.95">STREAMING</text>
+      </g>
+    </g>
+  </g>
+</svg>

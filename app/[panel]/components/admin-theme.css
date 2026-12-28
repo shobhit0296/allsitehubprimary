@@ -1,0 +1,590 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AllSiteHub Admin Console — Premium SaaS Design System (Dark + Light)
+   Scoped strictly to [data-admin-shell="true"] so public site is untouched.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-admin-shell="true"] {
+  --ash-font: var(--font-inter), 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ash-mono: var(--font-space), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ash-radius-sm: 8px;
+  --ash-radius-md: 12px;
+  --ash-radius-lg: 16px;
+  --ash-radius-xl: 20px;
+
+  --ash-sidebar-w: 248px;
+  --ash-sidebar-collapsed-w: 72px;
+  --ash-topbar-h: 64px;
+
+  --ash-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Accent Tokens (brand violet + indigo + cyan) */
+  --ash-accent: #7c3aed;
+  --ash-accent-bright: #8b5cf6;
+  --ash-accent-soft: rgba(139, 92, 246, 0.14);
+  --ash-accent-border: rgba(139, 92, 246, 0.36);
+  --ash-accent-text: #a78bfa;
+  --ash-cyan: #06b6d4;
+  --ash-cyan-soft: rgba(6, 182, 212, 0.13);
+  --ash-emerald: #10b981;
+  --ash-emerald-soft: rgba(16, 185, 129, 0.13);
+  --ash-amber: #f59e0b;
+  --ash-amber-soft: rgba(245, 158, 11, 0.13);
+  --ash-rose: #f43f5e;
+  --ash-rose-soft: rgba(244, 63, 94, 0.13);
+  --ash-blue: #3b82f6;
+  --ash-blue-soft: rgba(59, 130, 246, 0.13);
+
+  font-family: var(--ash-font);
+  min-height: 100vh;
+  width: 100%;
+  transition: background-color 0.25s var(--ash-ease), color 0.2s var(--ash-ease);
+}
+
+/* ── Dark Mode (Default — Deep Charcoal & Slate) ─────────────────────────── */
+[data-admin-shell="true"][data-admin-theme="dark"],
+[data-admin-shell="true"]:not([data-admin-theme="light"]) {
+  --ash-bg: #080a0f;
+  --ash-sidebar-bg: #0c0f16;
+  --ash-topbar-bg: rgba(12, 15, 22, 0.84);
+  --ash-surface: #11151e;
+  --ash-surface-2: #161b26;
+  --ash-surface-hover: rgba(255, 255, 255, 0.035);
+  --ash-input-bg: #0b0e15;
+  --ash-border: rgba(255, 255, 255, 0.075);
+  --ash-border-strong: rgba(255, 255, 255, 0.14);
+  --ash-text: #f1f5f9;
+  --ash-text-2: #cbd5e1;
+  --ash-muted: #7c8aa0;
+  --ash-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --ash-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --ash-shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.65);
+  --ash-overlay: rgba(3, 5, 9, 0.78);
+  --ash-accent-text: #a78bfa;
+  --ash-emerald-text: #34d399;
+  --ash-amber-text: #fbbf24;
+  --ash-rose-text: #fb7185;
+  --ash-blue-text: #60a5fa;
+  --ash-cyan-text: #22d3ee;
+
+  background: var(--ash-bg);
+  color: var(--ash-text);
+}
+
+/* ── Light Mode (Crisp White & Soft Grey) ────────────────────────────────── */
+[data-admin-shell="true"][data-admin-theme="light"] {
+  --ash-bg: #f5f7fb;
+  --ash-sidebar-bg: #ffffff;
+  --ash-topbar-bg: rgba(255, 255, 255, 0.88);
+  --ash-surface: #ffffff;
+  --ash-surface-2: #f8fafc;
+  --ash-surface-hover: rgba(15, 23, 42, 0.032);
+  --ash-input-bg: #f8fafc;
+  --ash-border: rgba(15, 23, 42, 0.09);
+  --ash-border-strong: rgba(15, 23, 42, 0.18);
+  --ash-text: #0f172a;
+  --ash-text-2: #334155;
+  --ash-muted: #64748b;
+  --ash-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --ash-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --ash-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.18);
+  --ash-overlay: rgba(15, 23, 42, 0.45);
+  --ash-accent-soft: rgba(124, 58, 237, 0.09);
+  --ash-accent-border: rgba(124, 58, 237, 0.28);
+  --ash-accent-text: #6d28d9;
+  --ash-emerald-text: #047857;
+  --ash-amber-text: #b45309;
+  --ash-rose-text: #be123c;
+  --ash-blue-text: #1d4ed8;
+  --ash-cyan-text: #0e7490;
+
+  background: var(--ash-bg);
+  color: var(--ash-text);
+}
+
+/* Override root theme vars inside admin light/dark shell so legacy controls match */
+[data-admin-shell="true"] {
+  --bg-base: var(--ash-bg);
+  --bg-surface: var(--ash-surface);
+  --bg-card: var(--ash-input-bg);
+  --border: var(--ash-border);
+  --border-accent: var(--ash-accent-border);
+  --text-primary: var(--ash-text);
+  --text-secondary: var(--ash-text-2);
+  --text-muted: var(--ash-muted);
+  --text-accent: var(--ash-accent-text);
+  --glow: var(--ash-accent-soft);
+}
+
+/* ── Structural Layout ───────────────────────────────────────────────────── */
+.ash-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--ash-bg);
+  color: var(--ash-text);
+}
+
+.ash-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 60;
+  width: var(--ash-sidebar-w);
+  background: var(--ash-sidebar-bg);
+  border-right: 1px solid var(--ash-border);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.22s var(--ash-ease), transform 0.22s var(--ash-ease);
+  overflow: hidden;
+}
+
+.ash-sidebar.is-collapsed {
+  width: var(--ash-sidebar-collapsed-w);
+}
+
+.ash-main-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--ash-sidebar-w);
+  transition: margin-left 0.22s var(--ash-ease);
+}
+
+.ash-main-wrap.is-collapsed {
+  margin-left: var(--ash-sidebar-collapsed-w);
+}
+
+.ash-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--ash-topbar-h);
+  background: var(--ash-topbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ash-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px;
+}
+
+.ash-content {
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  flex: 1;
+}
+
+.ash-mobile-menu-btn {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .ash-sidebar {
+    width: 268px !important;
+    transform: translateX(-100%);
+    box-shadow: var(--ash-shadow-lg);
+  }
+  .ash-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+  .ash-main-wrap,
+  .ash-main-wrap.is-collapsed {
+    margin-left: 0 !important;
+  }
+  .ash-mobile-menu-btn {
+    display: inline-flex;
+  }
+  .ash-collapse-btn {
+    display: none !important;
+  }
+  .ash-topbar {
+    padding: 0 14px;
+  }
+  .ash-content {
+    padding: 16px 14px 56px;
+  }
+}
+
+.ash-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: var(--ash-overlay);
+  backdrop-filter: blur(4px);
+  animation: ashFadeIn 0.16s ease-out;
+}
+
+/* ── Sidebar Navigation Items ────────────────────────────────────────────── */
+.ash-nav-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ash-muted);
+  padding: 0 12px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ash-nav-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ash-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ash-nav-item:hover {
+  background: var(--ash-surface-hover);
+  color: var(--ash-text);
+}
+
+.ash-nav-item.is-active {
+  background: var(--ash-accent-soft);
+  border-color: var(--ash-accent-border);
+  color: var(--ash-text);
+  font-weight: 600;
+}
+
+.ash-nav-item.is-active .ash-nav-icon {
+  color: var(--ash-accent-text);
+}
+
+.ash-nav-item.is-collapsed {
+  justify-content: center;
+  padding: 10px;
+}
+
+.ash-nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ash-surface-2);
+  color: var(--ash-muted);
+  border: 1px solid var(--ash-border);
+}
+
+.ash-nav-badge.is-alert {
+  background: var(--ash-amber-soft);
+  color: var(--ash-amber-text);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* ── Reusable Cards, Surfaces & Controls ─────────────────────────────────── */
+.ash-card {
+  background: var(--ash-surface);
+  border: 1px solid var(--ash-border);
+  border-radius: var(--ash-radius-lg);
+  box-shadow: var(--ash-shadow-sm);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.ash-card-interactive:hover {
+  border-color: var(--ash-border-strong);
+  box-shadow: var(--ash-shadow-md);
+  transform: translateY(-1px);
+}
+
+.ash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid var(--ash-border);
+  background: var(--ash-surface);
+  color: var(--ash-text-2);
+  text-decoration: none;
+  transition: all 0.15s var(--ash-ease);
+}
+
+.ash-btn:hover:not(:disabled) {
+  border-color: var(--ash-border-strong);
+  color: var(--ash-text);
+  background: var(--ash-surface-2);
+}
+
+.ash-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ash-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ash-btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+  border-color: rgba(139, 92, 246, 0.5);
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.28);
+}
+
+.ash-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8b5cf6 0%, #4f46e5 100%);
+  border-color: rgba(167, 139, 250, 0.7);
+  box-shadow: 0 6px 22px rgba(124, 58, 237, 0.38);
+}
+
+.ash-btn-emerald {
+  background: var(--ash-emerald-soft);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--ash-emerald-text);
+}
+
+.ash-btn-emerald:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: var(--ash-emerald-text);
+}
+
+.ash-btn-danger {
+  background: var(--ash-rose-soft);
+  border-color: rgba(244, 63, 94, 0.32);
+  color: var(--ash-rose-text);
+}
+
+.ash-btn-danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: var(--ash-rose-text);
+}
+
+.ash-btn-amber {
+  background: var(--ash-amber-soft);
+  border-color: rgba(245, 158, 11, 0.32);
+  color: var(--ash-amber-text);
+}
+
+.ash-btn-icon {
+  padding: 7px;
+  min-width: 34px;
+  height: 34px;
+}
+
+.ash-input,
+.ash-select,
+.ash-textarea {
+  width: 100%;
+  background: var(--ash-input-bg);
+  border: 1px solid var(--ash-border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--ash-text);
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ash-input:focus,
+.ash-select:focus,
+.ash-textarea:focus {
+  border-color: var(--ash-accent-bright);
+  box-shadow: 0 0 0 3px var(--ash-accent-soft);
+}
+
+.ash-input::placeholder,
+.ash-textarea::placeholder {
+  color: var(--ash-muted);
+}
+
+.ash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--ash-border);
+  background: var(--ash-surface-2);
+  color: var(--ash-text-2);
+  white-space: nowrap;
+}
+
+.ash-badge-emerald {
+  background: var(--ash-emerald-soft);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: var(--ash-emerald-text);
+}
+
+.ash-badge-amber {
+  background: var(--ash-amber-soft);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: var(--ash-amber-text);
+}
+
+.ash-badge-rose {
+  background: var(--ash-rose-soft);
+  border-color: rgba(244, 63, 94, 0.3);
+  color: var(--ash-rose-text);
+}
+
+.ash-badge-blue {
+  background: var(--ash-blue-soft);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: var(--ash-blue-text);
+}
+
+.ash-badge-violet {
+  background: var(--ash-accent-soft);
+  border-color: var(--ash-accent-border);
+  color: var(--ash-accent-text);
+}
+
+.ash-badge-cyan {
+  background: var(--ash-cyan-soft);
+  border-color: rgba(6, 182, 212, 0.3);
+  color: var(--ash-cyan-text);
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+.ash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ash-table th {
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ash-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  border-bottom: 1px solid var(--ash-border);
+  background: var(--ash-surface-2);
+  white-space: nowrap;
+}
+
+.ash-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ash-border);
+  color: var(--ash-text-2);
+  vertical-align: middle;
+}
+
+.ash-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.ash-table tbody tr:hover {
+  background: var(--ash-surface-hover);
+}
+
+.ash-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── Animations ──────────────────────────────────────────────────────────── */
+@keyframes ashFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ashSlideUp {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ashSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ash-fade-in {
+  animation: ashFadeIn 0.2s var(--ash-ease);
+}
+
+.ash-modal-panel {
+  animation: ashSlideUp 0.22s var(--ash-ease);
+}
+
+.ash-spin {
+  animation: ashSpin 0.9s linear infinite;
+}
+
+/* ── Responsive helpers ──────────────────────────────────────────────────── */
+.ash-grid-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.ash-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ash-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ash-grid-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .ash-grid-asym {
+    grid-template-columns: 1fr;
+  }
+  .ash-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ash-grid-2,
+  .ash-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .ash-hide-sm {
+    display: none !important;
+  }
+}
+
+.ash-divider {
+  height: 1px;
+  background: var(--ash-border);
+  width: 100%;
+}
+
+.ash-dropdown {
+  background: var(--ash-surface);
+  border: 1px solid var(--ash-border-strong);
+  border-radius: 14px;
+  box-shadow: var(--ash-shadow-lg);
+  animation: ashSlideUp 0.16s var(--ash-ease);
+}

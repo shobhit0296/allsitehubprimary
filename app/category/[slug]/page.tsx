@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { readDB } from '@/lib/db';
+import { getCachedDB } from '@/lib/request-cache';
 import { CATEGORIES } from '@/lib/data';
 import { siteConfig, slugify } from '@/lib/siteConfig';
 import PageHeader from '../../components/PageHeader';
@@ -11,6 +11,7 @@ import CategorySiteGrid from '../../components/CategorySiteGrid';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import JsonLd from '../../components/JsonLd';
 import VpnCallout from '../../components/VpnCallout';
+import ManagedAdSlot from '../../components/ManagedAdSlot';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -20,7 +21,9 @@ function findCategoryBySlug(slug: string) {
   return CATEGORIES.find(c => slugify(c.name) === slug);
 }
 
-export const revalidate = 60;
+export const dynamic = 'force-static';
+export const dynamicParams = false;
+export const revalidate = 300; // 5-min ISR + On-Demand Revalidation via writeDB
 
 export async function generateStaticParams() {
   return CATEGORIES.map(c => ({
@@ -61,9 +64,9 @@ export default async function CategoryPage({ params }: Props) {
   const cat = findCategoryBySlug(slug);
   if (!cat) notFound();
 
-  const db = await readDB();
+  const db = await getCachedDB();
   const categorySites = db.sites
-    .filter(s => s.category === cat.name)
+    .filter(s => !s.isHidden && s.category?.toLowerCase() === cat.name.toLowerCase())
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   const collectionPageLd = {
@@ -175,7 +178,11 @@ export default async function CategoryPage({ params }: Props) {
           <VpnCallout variant="compact" />
         </div>
 
+        <ManagedAdSlot position="category_banner" category={cat.name} className="mb-6" />
+
         <CategorySiteGrid sites={categorySites} category={cat.name} />
+
+        <ManagedAdSlot position="footer_banner" category={cat.name} className="mt-8" />
 
         {/* Other Categories */}
         <div className="mt-20 pt-10 border-t border-white/[0.08]">
@@ -187,6 +194,7 @@ export default async function CategoryPage({ params }: Props) {
               <Link
                 key={other.name}
                 href={`/category/${slugify(other.name)}`}
+                prefetch={true}
                 className="chip glass-lux hover:border-blue-500/40 transition-all text-xs flex items-center gap-2"
               >
                 <span>{other.icon}</span>

@@ -1,0 +1,37 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 120" width="450" height="120">
+  <defs>
+    <linearGradient id="jaRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF4B4B"/>
+      <stop offset="100%" stop-color="#D90429"/>
+    </linearGradient>
+    <linearGradient id="jaDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1820"/>
+      <stop offset="100%" stop-color="#0E0D12"/>
+    </linearGradient>
+    <filter id="jaGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#FF4B4B" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <g transform="translate(18, 16)">
+    <!-- Official JC squircle badge -->
+    <rect x="0" y="4" width="80" height="80" rx="22" fill="url(#jaDark)" stroke="rgba(255, 75, 75, 0.45)" stroke-width="2"/>
+    <!-- Mirrored twin J letterforms -->
+    <!-- Left J -->
+    <path d="M 23 24 L 38 24 L 38 48 C 38 56 31 62 21 64 L 21 55 C 26 53 28 50 28 46 L 28 24 Z" fill="#FFFFFF"/>
+    <!-- Right J (mirrored) -->
+    <path d="M 57 24 L 42 24 L 42 48 C 42 56 49 62 59 64 L 59 55 C 54 53 52 50 52 46 L 52 24 Z" fill="url(#jaRed)" filter="url(#jaGlow)"/>
+
+    <!-- Typography -->
+    <g transform="translate(100, 58)">
+      <text x="0" y="0" font-family="system-ui, -apple-system, 'Montserrat', sans-serif" font-size="52" font-weight="950" fill="url(#jaRed)" letter-spacing="-0.03em" filter="url(#jaGlow)">JUST</text>
+      <text x="132" y="0" font-family="system-ui, -apple-system, 'Montserrat', sans-serif" font-size="52" font-weight="900" fill="#FFFFFF" letter-spacing="-0.01em">ANIME</text>
+    </g>
+
+    <!-- Subtitle pill -->
+    <g transform="translate(102, 68)">
+      <rect x="0" y="0" width="160" height="16" rx="4" fill="rgba(255, 75, 75, 0.12)" stroke="rgba(255, 75, 75, 0.3)" stroke-width="1"/>
+      <text x="80" y="11.5" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#FF7070" letter-spacing="0.16em" text-anchor="middle">STREAM FREE ANIME</text>
+    </g>
+  </g>
+</svg>

@@ -7,7 +7,7 @@ import ThemeNavOption from './ThemeNavOption';
 
 const NAV_LINKS = [
   ['Home', '/'],
-  ['Collections', '/collections'],
+  ['Benefits', '/benefits'],
   ['Methodology', '/how-we-review-websites'],
   ['About', '/about'],
   ['Request', '/request'],
@@ -93,7 +93,7 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
           <ThemeNavOption />
 
           <a
-            href="https://discord.gg/ZEMSvP2HX"
+            href="https://discord.gg/XCdUpWyxG"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Join our Discord"

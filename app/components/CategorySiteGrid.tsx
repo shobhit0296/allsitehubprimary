@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React from 'react';
 import type { Site } from '@/lib/data';
-import SiteCard from './SiteCard';
-import NativeAdCard from './NativeAdCard';
+import DirectoryCard from './DirectoryCard';
+import { useFavorites } from '@/lib/useFavorites';
 
 interface Props {
   sites: Site[];
@@ -11,24 +11,10 @@ interface Props {
   showAdCard?: boolean;
 }
 
-export default function CategorySiteGrid({ sites, category, showAdCard = true }: Props) {
-  const [liveSites, setLiveSites] = useState<Site[]>(sites);
-  const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
+export default function CategorySiteGrid({ sites }: Props) {
+  const { bookmarks, toggleBookmark } = useFavorites();
 
-  useEffect(() => {
-    setLiveSites(sites);
-  }, [sites]);
-
-
-  const toggleBookmark = useCallback((id: string) => {
-    setBookmarks(prev => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  }, []);
-
-  if (liveSites.length === 0) {
+  if (sites.length === 0) {
     return (
       <div className="text-center py-20 text-[var(--text-muted)]">
         <p className="text-lg font-semibold">No sites in this category yet.</p>
@@ -39,16 +25,14 @@ export default function CategorySiteGrid({ sites, category, showAdCard = true }:
 
   return (
     <div className="sites-grid">
-      {liveSites.map((site, index) => (
-        <React.Fragment key={site.id}>
-          <SiteCard
-            key={site.id}
-            site={site}
-            isBookmarked={bookmarks.has(site.id)}
-            onToggleBookmark={toggleBookmark}
-          />
-          {showAdCard && index === 4 && <NativeAdCard />}
-        </React.Fragment>
+      {sites.map((site, index) => (
+        <DirectoryCard
+          key={`${site.id}-${site.category || ''}`}
+          site={site}
+          isBookmarked={bookmarks.has(site.id)}
+          onToggleBookmark={toggleBookmark}
+          priority={index < 8}
+        />
       ))}
     </div>
   );

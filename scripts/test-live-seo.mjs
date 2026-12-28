@@ -27,7 +27,7 @@ async function auditPage(name, url) {
   while ((match = regex.exec(html)) !== null) {
     try {
       schemas.push(JSON.parse(match[1]));
-    } catch (e) {
+    } catch {
       schemas.push({ parseError: true });
     }
   }

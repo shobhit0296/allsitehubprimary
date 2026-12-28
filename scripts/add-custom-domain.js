@@ -22,7 +22,7 @@ function cfPost(path, body) {
       res.on('end', () => {
         try {
           resolve(JSON.parse(data));
-        } catch (e) {
+        } catch {
           resolve(data);
         }
       });

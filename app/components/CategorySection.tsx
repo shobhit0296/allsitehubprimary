@@ -1,77 +1,91 @@
 import React from 'react';
+import Link from 'next/link';
+import { slugify } from '@/lib/siteConfig';
+import { CATEGORIES } from '@/lib/data';
 import type { Site, Category } from '@/lib/data';
 import { categoryAccent } from '@/lib/theme';
-import SiteCard from './SiteCard';
+import DirectoryCard from './DirectoryCard';
 import CategoryIcon from './CategoryIcon';
-import NativeAdCard from './NativeAdCard';
-
 interface CategorySectionProps {
   category: Category;
   sites: Site[];
   bookmarks: Set<string>;
   onToggleBookmark: (id: string) => void;
   showAdCard?: boolean;
+  rightSlot?: React.ReactNode;
+  index?: number;
 }
 
-export default function CategorySection({ category, sites, bookmarks, onToggleBookmark, showAdCard = false }: CategorySectionProps) {
+const CategorySection = React.memo(function CategorySection({
+  category,
+  sites,
+  bookmarks,
+  onToggleBookmark,
+  rightSlot,
+  index = 0,
+}: CategorySectionProps) {
   if (sites.length === 0) return null;
 
   const accent = categoryAccent(category.name);
+  const directory = CATEGORIES.find(c => c.name.toLowerCase() === category.name.toLowerCase());
 
   return (
     <section
       id={`cat-${category.name.replace(/\s+/g, '-').replace(/&/g, 'and').toLowerCase()}`}
-      className="mb-8 sm:mb-14 fade-up transform-gpu"
-      style={{
-        contentVisibility: 'auto',
-        containIntrinsicSize: '0 320px',
-        scrollMarginTop: 'calc(var(--nav-h) + var(--cat-bar-h) + 12px)',
-      }}
+      className="mb-8 sm:mb-12 fade-up category-section-anchor"
     >
-      {/* ── Section Header ─────────────────────────── */}
-      <div className="flex items-end justify-between mb-4 sm:mb-6 flex-wrap gap-2">
-        <div className="flex items-center gap-3 sm:gap-4 group">
-          {/* Glowing accent bar */}
+      {/* ── Section Header (Refined, proportional, modern) ─────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2.5 sm:gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+          {/* Subtle glowing accent bar */}
           <div
-            className="w-[3.5px] sm:w-[4.5px] h-9 sm:h-12 rounded-full shrink-0 transition-all duration-300 group-hover:scale-y-110"
+            className="w-[3px] h-5 sm:h-6 rounded-full shrink-0 transition-all duration-300 group-hover:scale-y-110"
             style={{
               background: `linear-gradient(180deg, ${accent}, ${accent}44)`,
-              boxShadow: `0 0 14px ${accent}55`,
+              boxShadow: `0 0 10px ${accent}44`,
             }}
           />
-          <div className="google-anno-skip">
-            <div className="flex items-center gap-2 sm:gap-3 mb-0.5 sm:mb-1">
-              <CategoryIcon name={category.name} size={22} className="shrink-0 transition-transform duration-300 group-hover:scale-110" />
-              <h2 className="font-headline text-[1.1rem] sm:text-[1.55rem] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                {category.name}
-              </h2>
-              <span
-                className="text-[10px] sm:text-[12px] font-bold rounded-md px-2 sm:px-2.5 py-0.5 tabular-nums transition-all duration-300"
-                style={{ color: accent, background: `${accent}1a`, border: `1px solid ${accent}38` }}
-              >
-                {sites.length}
-              </span>
-            </div>
-            <p className="text-[12px] sm:text-[14px] text-[var(--text-muted)] leading-snug line-clamp-1 sm:line-clamp-none google-anno-skip">
-              {category.description}
-            </p>
+          <div className="google-anno-skip min-w-0 flex items-center gap-2 sm:gap-2.5">
+            <CategoryIcon name={category.name} size={18} className="shrink-0 transition-transform duration-300 group-hover:scale-105" />
+            <h2 className="font-headline text-[1.02rem] sm:text-[1.18rem] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+              {directory ? (
+                <Link href={`/category/${slugify(directory.name)}`} prefetch={false}
+                  className="hover:underline underline-offset-4" aria-label={`Browse all ${category.name} websites`}>
+                  {category.name} <span aria-hidden="true" style={{ color: accent }}>→</span>
+                </Link>
+              ) : category.name}
+            </h2>
+            <span
+              className="text-[9.5px] sm:text-[10.5px] font-bold rounded-full px-2 py-0.5 tabular-nums transition-all duration-300"
+              style={{ color: accent, background: `${accent}16`, border: `1px solid ${accent}30` }}
+            >
+              {sites.length}
+            </span>
           </div>
         </div>
+
+        {/* ── Optional Right Slot (Compact Search aligned to far right) ── */}
+        {rightSlot && (
+          <div className="shrink-0 w-full sm:w-auto sm:ml-auto flex items-center justify-end">
+            {rightSlot}
+          </div>
+        )}
       </div>
 
       {/* ── Sites Grid: 1 xs / 2 sm / 3 tablet / 4 md / 5 lg / 6 xl ── */}
       <div className="sites-grid">
-        {sites.map((site, index) => (
-          <React.Fragment key={site.id}>
-            <SiteCard
-              site={site}
-              isBookmarked={bookmarks.has(site.id)}
-              onToggleBookmark={onToggleBookmark}
-            />
-            {showAdCard && index === 4 && <NativeAdCard />}
-          </React.Fragment>
+        {sites.map((site, siteIdx) => (
+          <DirectoryCard
+            key={`${site.id}-${site.category || ''}`}
+            site={site}
+            isBookmarked={bookmarks.has(site.id)}
+            onToggleBookmark={onToggleBookmark}
+            priority={index === 0 && siteIdx < 6}
+          />
         ))}
       </div>
     </section>
   );
-}
+});
+
+export default CategorySection;

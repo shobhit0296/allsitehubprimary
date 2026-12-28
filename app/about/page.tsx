@@ -1,64 +1,119 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SITES, CATEGORIES, REGIONS } from '@/lib/data';
+import { CATEGORIES, REGIONS } from '@/lib/data';
+import { readDB } from '@/lib/db';
 import PageHeader from '../components/PageHeader';
 import PageFooter from '../components/PageFooter';
+import { COLLECTIONS } from '@/lib/collections';
 import { siteConfig } from '@/lib/siteConfig';
 
+export const dynamic = 'force-static';
+export const revalidate = 86400; // 24-hour baseline + On-Demand Revalidation via writeDB
+
 export const metadata: Metadata = {
-  title: 'About AllSiteHub — Free Curated Website Directory & Streaming Hub',
+  title: 'About AllSiteHub — Curated Web Directory, Collections & Standards',
   description:
-    'Learn about AllSiteHub, the free curated directory of verified streaming sites and web tools, our founder Shobhit Verma, our mission, and quality standards.',
+    'Learn about AllSiteHub, our curation standards, editorial collections, safety verification pipeline, and mission to deliver a clean web directory.',
   alternates: {
     canonical: `${siteConfig.url}/about`,
   },
   openGraph: {
-    title: 'About AllSiteHub — Free Curated Website Directory',
+    title: 'About AllSiteHub — Curated Web Directory & Guides',
     description:
-      'Discover the story, mission, founder, and verification standards behind AllSiteHub.',
+      'Discover the story, mission, governance, and verification standards behind AllSiteHub.',
     url: `${siteConfig.url}/about`,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About AllSiteHub — Curated Streaming & Web Directory',
+    title: 'About AllSiteHub — Web Discovery Directory & Standards',
     description:
-      'Learn about AllSiteHub, our founder Shobhit Verma, mission, and curation standards.',
+      'Learn about AllSiteHub, our curation standards, and curated collections.',
   },
 };
 
-const STATS = [
-  { value: SITES.length,      label: 'Sites Listed', icon: '📡', color: 'text-blue-400' },
-  { value: CATEGORIES.length, label: 'Categories',   icon: '🗂️', color: 'text-violet-400' },
-  { value: REGIONS.length,    label: 'Regions',      icon: '🌍', color: 'text-emerald-400' },
-  { value: '100%',            label: 'Free to Use',  icon: '✨', color: 'text-fuchsia-400' },
-];
-
 const VALUES = [
-  { icon: '🔍', title: 'Curated, Not Scraped', desc: 'Every site is manually reviewed before being added. We prioritize quality over quantity.' },
-  { icon: '🌏', title: 'Multi-Region Support', desc: 'Filter sites by your region — we support 16 countries and growing.' },
-  { icon: '⚡', title: 'Always Updated', desc: 'Our team regularly reviews and updates listings to remove dead or unsafe sites.' },
-  { icon: '🛡️', title: 'Transparent', desc: 'We clearly label sites as Trusted, New, or Featured so you know what to expect.' },
-  { icon: '📱', title: 'Mobile Friendly', desc: 'Allsitehub works perfectly on any device — phone, tablet, or desktop.' },
-  { icon: '🚫', title: 'No Hosting', desc: "We don't host any content. We're purely a directory of links to existing sites." },
+  {
+    icon: '🔍',
+    title: 'Curated, Never Scraped',
+    desc: 'Every site is manually tested by humans in real desktop and mobile environments. We never populate our directory with automated, unchecked link dumps.',
+  },
+  {
+    icon: '🛡️',
+    title: 'Safety & Ad Audits',
+    desc: 'We strictly reject sites that bundle aggressive malware, cryptominers, forced app installers, or deceptive phishing buttons.',
+  },
+  {
+    icon: '⚡',
+    title: 'Continuous Mirror Health',
+    desc: 'When streaming domains change or encounter regional blocks, our curation team verifies and updates live mirror URLs within 24 hours.',
+  },
+  {
+    icon: '🌏',
+    title: 'Multi-Region Transparency',
+    desc: 'We track domain availability across 16 global regions so international users can immediately find mirrors that work in their location.',
+  },
+  {
+    icon: '⚖️',
+    title: '100% Independent & Unbiased',
+    desc: 'No pay-to-win placements. Site rankings are strictly earned through uptime, video responsiveness, file security, and user feedback.',
+  },
+  {
+    icon: '🚫',
+    title: 'Zero Content Hosting',
+    desc: 'AllSiteHub is strictly a discovery index and search aggregator. We do not store, host, or broadcast media files on our own infrastructure.',
+  },
 ];
 
 const FAQS = [
-  { q: 'Is Allsitehub free?', a: 'Yes, completely free to browse and search. No sign-up, registration, or subscription required.' },
-  { q: 'Do you host movies or shows?', a: 'No. Allsitehub is a directory — we only link to third-party streaming sites. We do not host, store, or control any content.' },
-  { q: 'How do I suggest a site?', a: 'Go to our Request page and fill in the form. We review all submissions and add sites that meet our quality standards.' },
-  { q: 'How are sites marked as "Trusted"?', a: 'Trusted sites are well-established platforms with a clean track record, good content libraries, and minimal intrusive ads or malware.' },
-  { q: 'I found a broken or unsafe site. What do I do?', a: 'Use the Request page to report it, or email us directly. We will review and remove it promptly.' },
+  {
+    q: 'What is AllSiteHub and how does it work?',
+    a: 'AllSiteHub is a human-curated web directory and search platform. We hand-test and organize the best websites across movies, anime, manga, sports, direct downloads, gaming, open-source apps, and everyday web tools into clean, searchable collections.',
+  },
+  {
+    q: 'Is AllSiteHub completely free to use?',
+    a: 'Yes, 100% free forever. There is no account creation required, no credit card requests, and no subscription tier. You can search, browse collections, and launch verified sites instantly.',
+  },
+  {
+    q: 'How does AllSiteHub verify the sites listed?',
+    a: 'Every platform undergoes a 4-tier evaluation: 1) Domain SSL & malware scanning; 2) Link health and server uptime check; 3) Ad density and intrusive popup screening; and 4) Mobile and desktop responsive usability testing.',
+  },
+  {
+    q: 'What are Collections on AllSiteHub?',
+    a: 'Collections are editorial guides focused on specific use cases (e.g., Best Free Movie Streaming, Ultimate Anime Hubs, High-Speed Direct Downloads). Each collection includes hand-picked sites, feature highlights, and curator tips for safe browsing.',
+  },
+  {
+    q: 'Does AllSiteHub host any movies, files, or streams?',
+    a: 'No. AllSiteHub does not host, upload, or control any media content. We operate purely as an informational index and navigation hub pointing to publicly available third-party platforms on the web.',
+  },
+  {
+    q: 'How can I submit a new website or report a dead mirror?',
+    a: 'You can submit recommendations or report broken links directly through our Request page. Our editorial team reviews every user submission within 48 hours.',
+  },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const db = await readDB();
+  const sitesCount = db.sites.filter(s => !s.isHidden).length;
+
+  const featuredCollections = COLLECTIONS.filter(
+    c => !['best-ai-websites', 'best-developer-websites', 'best-productivity-websites'].includes(c.slug)
+  ).slice(0, 4);
+
+  const stats = [
+    { value: `${sitesCount}+`,   label: 'VERIFIED SITES',  icon: '📡' },
+    { value: CATEGORIES.length, label: 'CATEGORIES',      icon: '🗂️' },
+    { value: REGIONS.length,    label: 'GLOBAL REGIONS',  icon: '🌍' },
+    { value: '100%',            label: 'FREE ACCESS',     icon: '✨' },
+  ];
+
   const aboutPageLd = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'About AllSiteHub — The Streaming & Web Discovery Directory',
+    name: 'About AllSiteHub — Web Discovery Directory & Collections',
     url: `${siteConfig.url}/about`,
     description:
-      'AllSiteHub is a free, curated directory of the best streaming sites on the internet — movies, anime, manga, live TV, sports, and web tools.',
+      'AllSiteHub is a free, human-curated directory of verified streaming platforms, download archives, gaming hubs, and useful web tools.',
     mainEntity: {
       '@type': 'Organization',
       name: siteConfig.name,
@@ -104,7 +159,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative page-offset">
+    <div className="min-h-screen flex flex-col relative page-offset bg-[#060709] text-white">
       <div className="noise-overlay" />
       <PageHeader active="About" />
 
@@ -117,125 +172,309 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden text-center px-4 py-16 sm:py-20">
+      {/* ── Polished Matte Monochrome Hero ───────────── */}
+      <section className="relative overflow-hidden text-center px-4 pt-16 pb-12 sm:pt-24 sm:pb-18">
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute -top-[30%] left-1/2 -translate-x-1/2 w-[70%] h-[70%] bg-blue-500/10 blur-[120px] rounded-full" />
-          <div className="absolute inset-0 bg-grid-lux opacity-20" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] perspective-grid opacity-25" />
+          <div className="absolute -top-[25%] left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-white/[0.03] blur-[140px] rounded-full" />
         </div>
 
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-lux mb-6 border border-white/10">
-            <span className="text-[11px] font-semibold tracking-widest uppercase text-blue-400">About Allsitehub</span>
+        <div className="relative z-10 max-w-3xl mx-auto">
+          {/* Eyebrow Monochromatic Pill */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full matte-pill-3d mb-6 border border-white/15">
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            <span className="text-[11px] font-mono tracking-widest uppercase text-zinc-300">
+              AllSiteHub Architecture & Manifesto
+            </span>
           </div>
-          <h1 className="font-headline text-3xl sm:text-5xl font-bold mb-5 leading-tight tracking-tight text-[var(--text-primary)]">
-            The streaming directory<br />
-            <span className="gradient-text">built for everyone</span>
+
+          <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-black mb-5 leading-tight tracking-tight text-white">
+            The Web Directory Built for Clean Discovery
           </h1>
-          <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-8">
-            Allsitehub is a free, curated directory of the best streaming sites on the internet —
-            movies, anime, manga, live TV, sports, and more.
+
+          <p className="text-zinc-400 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl mx-auto mb-9">
+            AllSiteHub is a human-curated directory and guide to the internet’s best websites — covering movies, anime, live TV, gaming repacks, direct downloads, media apps, and everyday online utilities with zero spam.
           </p>
-          <div className="flex gap-3 justify-center flex-wrap">
-            <Link href="/" className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-violet-500 rounded-full px-7 py-3 text-white font-headline font-bold text-sm shadow-lg shadow-blue-500/20 hover:scale-105 transition-all">
-              Browse Sites →
+
+          <div className="flex gap-3.5 justify-center flex-wrap">
+            <Link
+              href="/collections"
+              prefetch={false}
+              className="matte-btn-3d px-7 py-3 rounded-xl text-white font-headline font-bold text-xs inline-flex items-center gap-2 border border-white/25"
+            >
+              Explore Collections →
             </Link>
-            <Link href="/request" className="inline-flex items-center gap-2 glass-lux border border-white/10 rounded-full px-7 py-3 text-[var(--text-secondary)] font-headline font-bold text-sm hover:bg-white/5 hover:scale-105 transition-all">
-              Request a Site
+            <Link
+              href="/how-we-review-websites"
+              prefetch={false}
+              className="matte-btn-3d px-6 py-3 rounded-xl text-zinc-300 font-headline font-bold text-xs border border-white/10"
+            >
+              Review Methodology
             </Link>
           </div>
         </div>
       </section>
 
-      <div className="max-w-[820px] mx-auto px-4 pb-20 flex flex-col gap-14 w-full">
-        {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {STATS.map(s => (
-            <div key={s.label} className="glass-lux rounded-2xl p-5 text-center relative overflow-hidden border border-white/10">
-              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-violet-500" />
-              <div className="text-xl mb-1.5">{s.icon}</div>
-              <div className={`font-headline text-2xl font-bold ${s.color}`}>{s.value}</div>
-              <div className="text-[10px] font-semibold text-[var(--text-muted)] uppercase tracking-widest mt-1">{s.label}</div>
+      <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8 pb-28 flex flex-col gap-16 w-full">
+        {/* ── 3D Matte Stats Bar (Monochrome) ─────────── */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {stats.map(s => (
+            <div
+              key={s.label}
+              className="matte-card-3d rounded-[20px] p-5.5 text-center relative overflow-hidden"
+            >
+              <div className="text-2xl mb-1.5 select-none">{s.icon}</div>
+              <div className="font-headline text-2xl sm:text-3xl font-black text-white tracking-tight">
+                {s.value}
+              </div>
+              <div className="text-[10px] font-mono font-bold text-zinc-400 tracking-wider mt-1">
+                {s.label}
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Mission */}
+        {/* ── Mission & The Problem (Split Comparison) ─── */}
         <div>
-          <h2 className="font-headline text-lg font-bold text-[var(--text-primary)] tracking-tight mb-4">Our Mission</h2>
-          <div className="glass-lux border border-white/10 border-l-2 border-l-blue-500 rounded-2xl p-7">
-            <p className="text-[var(--text-secondary)] text-sm leading-loose mb-3.5">
-              The internet is full of streaming sites — but finding <em>good</em> ones is hard.
-              Some are broken, some are unsafe, and many are just plain bad. Allsitehub exists to solve that.
-            </p>
-            <p className="text-[var(--text-secondary)] text-sm leading-loose">
-              We manually curate and verify every site we list. No automated scraping. No pay-to-list schemes.
-              Just an honest, up-to-date directory you can actually trust.
-            </p>
+          <div className="flex items-center gap-2.5 mb-5">
+            <span className="text-xl">🎯</span>
+            <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight">
+              Our Mission & Philosophy
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
+            <div className="matte-card-3d rounded-[22px] p-6 sm:p-7 border-l-2 border-l-white/20">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-base font-mono font-bold text-zinc-400">01 //</span>
+                <h3 className="font-headline text-base font-bold text-white">
+                  The Problem With Modern Search
+                </h3>
+              </div>
+              <p className="text-xs sm:text-[13.5px] text-zinc-400 leading-relaxed">
+                Searching for streaming links, download portals, or online tools today is frustrating. Commercial search engines are polluted with SEO keyword-stuffing farms, fake download buttons, malware redirectors, and expired domains.
+              </p>
+            </div>
+
+            <div className="matte-card-3d rounded-[22px] p-6 sm:p-7 border-l-2 border-l-white/60">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-base font-mono font-bold text-white">02 //</span>
+                <h3 className="font-headline text-base font-bold text-white">
+                  The AllSiteHub Solution
+                </h3>
+              </div>
+              <p className="text-xs sm:text-[13.5px] text-zinc-300 leading-relaxed">
+                Every website on AllSiteHub is verified by human curators. We test player buffers, verify working mirrors across 16 countries, and permanently reject sites with deceptive traps or intrusive adware.
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Founder & Ownership */}
+        {/* ── Featured Editorial Collections ──────────── */}
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-headline text-lg font-bold text-[var(--text-primary)] tracking-tight">Founder & Ownership</h2>
-            <span className="text-[11px] font-semibold tracking-wider uppercase text-blue-400 glass-lux px-3 py-1 rounded-full border border-blue-500/20">
-              Verified Leadership
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl">📚</span>
+              <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight">
+                Curated Editorial Collections
+              </h2>
+            </div>
+            <Link
+              href="/collections"
+              prefetch={false}
+              className="text-xs font-mono font-bold text-zinc-300 hover:text-white transition-colors flex items-center gap-1"
+            >
+              View All Collections →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4.5">
+            {featuredCollections.map(col => (
+              <Link
+                key={col.slug}
+                href={`/collections/${col.slug}`}
+                prefetch={false}
+                className="matte-card-3d rounded-[22px] p-6 flex flex-col justify-between group hover:-translate-y-1 transition-transform"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="w-11 h-11 rounded-xl matte-icon-3d flex items-center justify-center text-2xl select-none">
+                      {col.icon}
+                    </div>
+                    {col.badge && (
+                      <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full matte-pill-3d border border-white/15 text-zinc-300">
+                        {col.badge}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-headline text-base sm:text-lg font-bold text-white group-hover:text-zinc-200 transition-colors mb-1.5">
+                    {col.title}
+                  </h3>
+                  <p className="text-xs text-zinc-400 leading-relaxed mb-4 line-clamp-2">
+                    {col.description}
+                  </p>
+                </div>
+                <span className="text-xs font-mono font-bold text-zinc-300 group-hover:text-white flex items-center gap-1.5 transition-colors">
+                  Explore Collection ➔
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* ── 4-Tier Verification Standards ───────────── */}
+        <div>
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl">🔬</span>
+              <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight">
+                Our 4-Step Verification Process
+              </h2>
+            </div>
+            <Link
+              href="/how-we-review-websites"
+              prefetch={false}
+              className="text-xs font-mono font-bold text-zinc-300 hover:text-white transition-colors"
+            >
+              Full Protocol Details →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4.5">
+            <div className="matte-card-3d rounded-[22px] p-6 border-l-2 border-l-white/40">
+              <div className="flex items-center gap-2.5 mb-2.5">
+                <span className="w-7 h-7 rounded-lg matte-icon-3d flex items-center justify-center text-xs font-mono font-bold text-white">
+                  01
+                </span>
+                <h3 className="font-headline text-sm font-bold text-white">
+                  Domain & Security Scan
+                </h3>
+              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                We verify 256-bit SSL encryption validity and scan domains for known phishing traps, coin miners, or malicious APK triggers.
+              </p>
+            </div>
+
+            <div className="matte-card-3d rounded-[22px] p-6 border-l-2 border-l-white/40">
+              <div className="flex items-center gap-2.5 mb-2.5">
+                <span className="w-7 h-7 rounded-lg matte-icon-3d flex items-center justify-center text-xs font-mono font-bold text-white">
+                  02
+                </span>
+                <h3 className="font-headline text-sm font-bold text-white">
+                  Link Health & Mirror Verification
+                </h3>
+              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Automated edge heartbeat pings test host servers, cloud mirrors, and direct playback links to guarantee listed URLs remain active.
+              </p>
+            </div>
+
+            <div className="matte-card-3d rounded-[22px] p-6 border-l-2 border-l-white/40">
+              <div className="flex items-center gap-2.5 mb-2.5">
+                <span className="w-7 h-7 rounded-lg matte-icon-3d flex items-center justify-center text-xs font-mono font-bold text-white">
+                  03
+                </span>
+                <h3 className="font-headline text-sm font-bold text-white">
+                  Ad-Intrusion Thresholds
+                </h3>
+              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                While third-party sites use ads to cover hosting costs, we reject platforms with inescapable back-button hijacks or deceptive popups.
+              </p>
+            </div>
+
+            <div className="matte-card-3d rounded-[22px] p-6 border-l-2 border-l-white/40">
+              <div className="flex items-center gap-2.5 mb-2.5">
+                <span className="w-7 h-7 rounded-lg matte-icon-3d flex items-center justify-center text-xs font-mono font-bold text-white">
+                  04
+                </span>
+                <h3 className="font-headline text-sm font-bold text-white">
+                  Editorial Tagging & Regions
+                </h3>
+              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Platforms are tagged as Trusted, Featured, or New, with regional compatibility labels so users never open an inaccessible site.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Governance & Editorial Leadership ─────────── */}
+        <div>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight">
+              Platform Governance & Ownership
+            </h2>
+            <span className="text-[10.5px] font-mono font-bold tracking-wider uppercase text-zinc-300 matte-pill-3d px-3 py-1 rounded-full border border-white/15">
+              Verified Governance
             </span>
           </div>
-          
-          <div className="glass-lux border border-white/10 rounded-2xl p-7 sm:p-8 relative overflow-hidden card-hover-lux">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-500/10 to-violet-500/10 blur-3xl pointer-events-none" />
-            
+
+          <div className="matte-card-3d rounded-[22px] p-7 sm:p-9 relative overflow-hidden">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 relative z-10">
               <div className="relative shrink-0">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 p-[2px] shadow-xl shadow-blue-500/20">
-                  <div className="w-full h-full bg-[#070b19] rounded-2xl flex items-center justify-center text-3xl sm:text-4xl select-none">
-                    👨‍💻
-                  </div>
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl matte-icon-3d flex items-center justify-center text-3xl sm:text-4xl select-none">
+                  🏛️
                 </div>
-                <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-[10px] font-bold text-white px-2 py-0.5 rounded-full border-2 border-[#070b19] flex items-center gap-1 shadow-md">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> Owner
+                <div className="absolute -bottom-1 -right-1 bg-white/[0.08] text-[10px] font-mono font-bold text-zinc-200 px-2 py-0.5 rounded-full border border-white/20 flex items-center gap-1 shadow-md">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> Core Team
                 </div>
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <h3 className="font-headline text-xl font-bold text-[var(--text-primary)]">Shobhit Verma</h3>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-400">
-                    Founder & Lead Curator
+                <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                  <h3 className="font-headline text-xl sm:text-2xl font-bold text-white">
+                    AllSiteHub Editorial & Engineering Core
+                  </h3>
+                  <span className="text-xs font-mono px-2.5 py-0.5 rounded-full matte-pill-3d border border-white/15 text-zinc-300">
+                    Independent Curators & Architects
                   </span>
                 </div>
-                <p className="text-[13.5px] text-[var(--text-secondary)] leading-relaxed mb-4">
-                  Shobhit is the founder, architect, and lead editor behind AllSiteHub. Dedicated to building an open, honest, and clutter-free web discovery ecosystem, he actively oversees platform curation, link verification standards, user feature requests, and edge infrastructure.
+                <p className="text-[13.5px] text-zinc-300 leading-relaxed mb-4">
+                  AllSiteHub is governed and maintained by an independent editorial team and technical architects dedicated to building an open, honest, and clutter-free web discovery ecosystem. The team actively oversees platform curation, link verification standards, user feature requests, and edge infrastructure.
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <a
                     href="mailto:allsitehubsupport@gmail.com"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] bg-white/5 hover:bg-white/10 border border-white/10 px-3.5 py-1.5 rounded-full transition-all"
+                    className="matte-btn-3d px-3.5 py-1.5 rounded-xl text-xs font-mono font-medium text-zinc-200 inline-flex items-center gap-2 border border-white/15"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
                     allsitehubsupport@gmail.com
                   </a>
-                  <span className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                  <span className="text-xs font-mono text-zinc-400 flex items-center gap-1.5">
                     📍 Independent Web Project · Global Operations
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[var(--text-secondary)]">
+            <div className="mt-6 pt-5 border-t border-white/[0.07] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-zinc-300">
               <div className="flex items-start gap-2.5">
-                <span className="text-blue-400 text-sm">⚖️</span>
+                <span className="text-white text-sm select-none">⚖️</span>
                 <span>
-                  <strong className="text-[var(--text-primary)] block mb-0.5">Ownership & Independence</strong>
+                  <strong className="text-white block mb-0.5">
+                    Ownership & Independence
+                  </strong>
                   AllSiteHub is 100% independently owned, self-funded, and managed without third-party influence or sponsored rankings.
                 </span>
               </div>
               <div className="flex items-start gap-2.5">
-                <span className="text-violet-400 text-sm">🛡️</span>
+                <span className="text-white text-sm select-none">🛡️</span>
                 <span>
-                  <strong className="text-[var(--text-primary)] block mb-0.5">Editorial Integrity</strong>
+                  <strong className="text-white block mb-0.5">
+                    Editorial Integrity
+                  </strong>
                   Every directory inclusion adheres to strict safety, uptime, and minimal ad-intrusion evaluation benchmarks.
                 </span>
               </div>
@@ -243,33 +482,55 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Values */}
+        {/* ── Values Grid ─────────────────────────────── */}
         <div>
-          <h2 className="font-headline text-lg font-bold text-[var(--text-primary)] tracking-tight mb-4">What Makes Us Different</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="flex items-center gap-2.5 mb-5">
+            <span className="text-xl">🌟</span>
+            <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight">
+              What Sets AllSiteHub Apart
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {VALUES.map(v => (
-              <div key={v.title} className="glass-lux border border-white/10 rounded-2xl p-5 card-hover-lux">
-                <div className="text-2xl mb-2.5">{v.icon}</div>
-                <div className="text-sm font-bold text-[var(--text-primary)] mb-1.5">{v.title}</div>
-                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">{v.desc}</p>
+              <div
+                key={v.title}
+                className="matte-card-3d rounded-[20px] p-5.5 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="text-2xl mb-3 select-none">{v.icon}</div>
+                  <div className="text-sm font-bold text-white mb-1.5">{v.title}</div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">{v.desc}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* FAQ */}
+        {/* ── FAQ ─────────────────────────────────────── */}
         <div>
-          <h2 className="font-headline text-lg font-bold text-[var(--text-primary)] tracking-tight mb-4">Frequently Asked Questions</h2>
-          <div className="glass-lux border border-white/10 rounded-2xl overflow-hidden">
-            {FAQS.map((faq, i) => (
-              <div key={faq.q} className={`p-5 sm:p-6 hover:bg-white/[0.02] transition-colors ${i < FAQS.length - 1 ? 'border-b border-white/5' : ''}`}>
-                <div className="flex items-start gap-3">
-                  <div className="w-[22px] h-[22px] rounded-md bg-blue-500/15 border border-blue-500/25 flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="text-[11px] font-extrabold text-blue-400">Q</span>
+          <div className="flex items-center gap-2.5 mb-5">
+            <span className="text-xl">❓</span>
+            <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight">
+              Frequently Asked Questions
+            </h2>
+          </div>
+          <div className="matte-card-3d rounded-[22px] overflow-hidden divide-y divide-white/5">
+            {FAQS.map(faq => (
+              <div
+                key={faq.q}
+                className="p-5.5 sm:p-6 hover:bg-white/[0.015] transition-colors"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="w-6 h-6 rounded-lg matte-icon-3d flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="text-xs font-mono font-bold text-zinc-300">Q</span>
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-[var(--text-primary)] mb-1.5">{faq.q}</div>
-                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">{faq.a}</p>
+                    <h3 className="text-sm font-bold text-white mb-1.5">
+                      {faq.q}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
+                      {faq.a}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -277,23 +538,43 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Contact CTA */}
-        <div className="glass-lux border border-white/10 rounded-2xl p-9 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent pointer-events-none" />
-          <div className="relative">
-            <div className="text-3xl mb-2.5">💬</div>
-            <h2 className="font-headline text-lg font-bold text-[var(--text-primary)] tracking-tight mb-2">Still have questions?</h2>
-            <p className="text-[var(--text-secondary)] text-sm mb-6">Reach out to us anytime — we are happy to help.</p>
+        {/* ── Contact CTA Terminal ────────────────────── */}
+        <div className="matte-card-3d rounded-[22px] p-8 sm:p-11 text-center relative overflow-hidden">
+          <div className="max-w-xl mx-auto">
+            <div className="w-14 h-14 rounded-2xl matte-icon-3d mx-auto flex items-center justify-center text-2xl mb-3.5 select-none">
+              💬
+            </div>
+            <h2 className="font-headline text-xl sm:text-2xl font-black text-white tracking-tight mb-2">
+              Have Questions or Feedback?
+            </h2>
+            <p className="text-zinc-400 text-xs sm:text-sm mb-7 max-w-md mx-auto leading-relaxed">
+              Whether you want to suggest a new website, report a broken mirror, or partner with us, our curation team is here to help.
+            </p>
             <div className="flex gap-3 justify-center flex-wrap">
               <a
                 href="mailto:allsitehubsupport@gmail.com"
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-violet-500 rounded-full px-6 py-2.5 text-white font-semibold text-[13px] shadow-lg shadow-blue-500/20"
+                className="matte-btn-3d px-6 py-2.5 rounded-xl text-white font-bold text-xs inline-flex items-center gap-2 border border-white/25"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
                 allsitehubsupport@gmail.com
               </a>
-              <Link href="/request" className="inline-flex items-center gap-2 glass-lux border border-white/10 rounded-full px-6 py-2.5 text-[var(--text-secondary)] font-semibold text-[13px]">
-                Request a Site
+              <Link
+                href="/request"
+                prefetch={false}
+                className="matte-btn-3d px-6 py-2.5 rounded-xl text-zinc-300 font-bold text-xs border border-white/10"
+              >
+                Suggest a Site
               </Link>
             </div>
           </div>

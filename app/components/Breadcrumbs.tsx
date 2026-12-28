@@ -42,6 +42,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
                 ) : (
                   <Link
                     href={item.href}
+                    prefetch={item.href.startsWith('/category/') || item.href === '/'}
                     className="hover:text-[var(--text-primary)] transition-colors underline-offset-2 hover:underline"
                   >
                     {item.label}

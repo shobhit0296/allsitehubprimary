@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import AdminAdSuppressor from './components/AdminAdSuppressor';
+import './components/admin-theme.css';
 
 export const metadata: Metadata = {
   robots: {

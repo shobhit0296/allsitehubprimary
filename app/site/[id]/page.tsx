@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { readDB } from '@/lib/db';
+import { getCachedDB } from '@/lib/request-cache';
 import { siteConfig, slugify, shouldIndexWebsitePage } from '@/lib/siteConfig';
 import PageHeader from '../../components/PageHeader';
 import PageFooter from '../../components/PageFooter';
@@ -10,6 +10,7 @@ import SiteIcon from '../../components/SiteIcon';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import JsonLd from '../../components/JsonLd';
 import VpnCallout from '../../components/VpnCallout';
+import ManagedAdSlot from '../../components/ManagedAdSlot';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -26,8 +27,6 @@ function getSiteOverview(site: { name: string; domain: string; category: string;
     'Live TV & Sports': 'live television and sports streaming portal',
     'Paid': 'premium subscription streaming service',
     'Apps': 'media player and streaming application',
-    'K Drama': 'Korean drama and Asian cinema streaming platform',
-    'K DRAMA': 'Korean drama and Asian cinema streaming platform',
     'Download': 'direct download and media repository portal',
     'DOWNLOAD': 'direct download and media repository portal',
     'Games': 'gaming hub and browser gaming platform',
@@ -35,23 +34,27 @@ function getSiteOverview(site: { name: string; domain: string; category: string;
   };
   const typeDesc = categoryTerms[site.category] || 'curated online resource';
   const trustDesc = site.isTrusted ? ' It has been verified under the AllSiteHub Quality Standard for uptime and security protocols.' : '';
-  const regionDesc = site.regions && site.regions.length > 0 ? ` Accessible across ${site.regions.join(', ')}.` : '';
-  return `${site.name} (${site.domain}) is a curated ${typeDesc} listed in the ${site.category} section on AllSiteHub.${trustDesc}${regionDesc}`;
+  return `${site.name} (${site.domain}) is a curated ${typeDesc} listed in the ${site.category} section on AllSiteHub.${trustDesc}`;
 }
 
-export const revalidate = 60;
+export const dynamic = 'force-static';
+// New admin listings also need a detail page before the next full build.
+export const dynamicParams = true;
+export const revalidate = 86400; // 24-hour baseline + On-Demand Revalidation via writeDB
 
 export async function generateStaticParams() {
-  const db = await readDB();
-  return db.sites.map(s => ({
-    id: slugify(s.name),
-  }));
+  const db = await getCachedDB();
+  return db.sites
+    .filter(s => !s.isHidden)
+    .map(s => ({
+      id: slugify(s.name),
+    }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const db = await readDB();
-  const site = db.sites.find(s => slugify(s.name) === id);
+  const db = await getCachedDB();
+  const site = db.sites.find(s => !s.isHidden && slugify(s.name) === id);
   if (!site) return { title: 'Site Not Found' };
 
   const isIndexable = shouldIndexWebsitePage(site);
@@ -85,13 +88,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SiteDetailPage({ params }: Props) {
   const { id } = await params;
-  const db = await readDB();
-  const site = db.sites.find(s => slugify(s.name) === id);
+  const db = await getCachedDB();
+  const site = db.sites.find(s => !s.isHidden && slugify(s.name) === id);
   if (!site) notFound();
 
+  const tags = new Set(site.tags ?? []);
   const relatedSites = db.sites
-    .filter(s => s.category === site.category && s.id !== site.id)
-    .slice(0, 6);
+    .filter(s => !s.isHidden && s.category?.toLowerCase() === site.category.toLowerCase()
+      && slugify(s.name) && slugify(s.name) !== id)
+    .map(candidate => ({
+      candidate,
+      overlap: (candidate.tags ?? []).filter(tag => tags.has(tag)).length,
+    }))
+    .sort((a, b) => b.overlap - a.overlap || a.candidate.order - b.candidate.order)
+    .slice(0, 6)
+    .map(({ candidate }) => candidate);
 
   const catSlug = slugify(site.category);
 
@@ -162,6 +173,16 @@ export default async function SiteDetailPage({ params }: Props) {
                         ✦ New
                       </span>
                     )}
+                    {(site.isDownload || site.tags?.includes('download')) && (
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
+                        ⬇ Download
+                      </span>
+                    )}
+                    {(site.isAdsFree || site.tags?.includes('ads-free')) && (
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300">
+                        Ads Free
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs sm:text-sm text-[var(--text-muted)] flex items-center gap-2">
                     <span>🌐 {site.domain}</span>
@@ -190,21 +211,13 @@ export default async function SiteDetailPage({ params }: Props) {
               </p>
             </div>
 
-            {/* VPN Callout — shown between description and regions for max intent */}
-            <div className="py-5 border-b border-white/[0.08]">
+            {/* VPN Callout — shown between description and related sites */}
+            <div className="py-5">
               <VpnCallout />
             </div>
-
-            {/* Target Regions */}
-            <div className="pt-6 flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Supported Regions:</span>
-              {site.regions.map(r => (
-                <span key={r} className="text-xs font-semibold px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[var(--text-secondary)]">
-                  🌍 {r}
-                </span>
-              ))}
-            </div>
           </div>
+
+          <ManagedAdSlot position="listing_banner" category={site.category} className="mt-6" />
 
           {/* Related Sites */}
           {relatedSites.length > 0 && (
@@ -220,6 +233,7 @@ export default async function SiteDetailPage({ params }: Props) {
                     <SiteCard site={rel} />
                     <Link
                       href={`/site/${slugify(rel.name)}`}
+                      prefetch={false}
                       className="text-[11.5px] font-semibold text-blue-400 hover:text-blue-300 transition-colors self-end px-2"
                     >
                       View details →

@@ -1,6 +1,6 @@
 /**
  * scripts/fix-failed-logos.mjs
- * Targeted fix for the 3 sites that failed: HULU, ONDEMAND, PvrPlay
+ * Targeted fix for failed sites: HULU, ONDEMAND
  * Uses Google Favicons API as guaranteed fallback and updates Redis DB.
  */
 
@@ -91,13 +91,6 @@ const TO_FIX = [
   { nameMatch: 'ONDEMAND', domain: 'ondemand.com', urls: [
     'https://www.google.com/s2/favicons?domain=ondemand.com&sz=256',
     'https://icon.horse/icon/ondemand.com',
-  ]},
-  // PvrPlay — domain is pvrplay.online in DB; direct icon URL known
-  { nameMatch: 'PvrPlay', domain: 'pvrplay.online', urls: [
-    'https://pvrplay.online/pvrplay-icon.png',
-    'https://www.google.com/s2/favicons?domain=pvrplay.online&sz=256',
-    'https://icon.horse/icon/pvrplay.online',
-    'https://icons.duckduckgo.com/ip3/pvrplay.online.ico',
   ]},
 ];
 

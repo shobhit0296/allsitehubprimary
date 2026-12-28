@@ -6,16 +6,21 @@
  *    or: npm run live [optional commit message]
  */
 
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 import fs from 'fs';
 
 const customMsg = process.argv.slice(2).join(' ').trim();
 const commitMsg = customMsg || `deploy: live update ${new Date().toISOString().replace('T', ' ').slice(0, 19)}`;
 
-function run(cmd, desc) {
+function run(cmd, desc, options = {}) {
   console.log(`\n\x1b[36m⚡ [${desc}] Running:\x1b[0m ${cmd}`);
   try {
-    execSync(cmd, { stdio: 'inherit', cwd: process.cwd() });
+    execSync(cmd, {
+      stdio: 'inherit',
+      cwd: process.cwd(),
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+      ...options,
+    });
     return true;
   } catch (err) {
     console.error(`\x1b[31m❌ Error during ${desc}\x1b[0m`);
@@ -24,15 +29,25 @@ function run(cmd, desc) {
 }
 
 async function main() {
+  process.loadEnvFile('.env.local');
+  const target = JSON.parse(fs.readFileSync('.vercel/project.json', 'utf8'));
+  const origin = execFileSync('git', ['remote', 'get-url', '--push', 'origin'], { encoding: 'utf8' }).trim();
+  const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim();
+  if (origin !== 'https://github.com/shobhit0296/allsitehubprimary.git' || branch !== 'main' ||
+      target.projectId !== 'prj_eVBeQT9wWXn2xdGeRiImS92llzi2' ||
+      target.orgId !== 'team_1D0GbgEHuz6MJGDOF6Wpw2rF' || target.projectName !== 'allsitehub') {
+    throw new Error('Unexpected deployment target');
+  }
+  process.env.VERCEL_ORG_ID = target.orgId;
+  process.env.VERCEL_PROJECT_ID = target.projectId;
   console.log('\x1b[32m🚀 Starting 1-Command Production Deployment...\x1b[0m');
 
   // 0. Auto-sync latest live DB from Redis into local data/db.json & lib/data.ts
   try {
     console.log('\n\x1b[36m⚡ [0/4 Syncing Live Database]\x1b[0m Pulling latest admin changes from Redis...');
-    let envLocal = '';
-    try { envLocal = fs.readFileSync('.env.local', 'utf8'); } catch {}
-    const redisUrl = process.env.KV_REST_API_URL || envLocal.match(/KV_REST_API_URL=["']?([^"'\r\n]+)/)?.[1] || "https://tight-katydid-177010.upstash.io";
-    const redisToken = process.env.KV_REST_API_TOKEN || envLocal.match(/KV_REST_API_TOKEN=["']?([^"'\r\n]+)/)?.[1] || "gQAAAAAAArNyAAIgcDI4NzA1NzRjMTUzMDI0MzRlYTgyZWJlMjhiNDk1NzAxNQ";
+    const redisUrl = process.env.KV_REST_API_URL;
+    const redisToken = process.env.KV_REST_API_TOKEN;
+    if (!redisToken) throw new Error('Missing Redis token');
     const redisRes = await fetch(`${redisUrl}/get/allsitehub:db`, {
       headers: { Authorization: `Bearer ${redisToken}` }
     });
@@ -42,7 +57,10 @@ async function main() {
       try { data = JSON.parse(data); } catch {}
     }
     if (data && Array.isArray(data.sites) && data.sites.length > 0) {
-      fs.writeFileSync('data/db.json', JSON.stringify(data, null, 2), 'utf8');
+      const donations = (data.donations || []).filter(d => ['approved', 'verified'].includes(d.status))
+        .map(({ id, name, amount, currency, date, isFeatured, createdAt, status, platform }) =>
+          ({ id, name, amount, currency, date, isFeatured, createdAt, status, platform }));
+      fs.writeFileSync('data/db.json', JSON.stringify({ ...data, requests: [], donations }, null, 2), 'utf8');
       console.log(`\x1b[32m✅ Synced ${data.sites.length} sites from Redis to data/db.json\x1b[0m`);
       
       const dataTs = fs.readFileSync('lib/data.ts', 'utf8');
@@ -68,13 +86,13 @@ async function main() {
   try {
     const status = execSync('git status --porcelain', { encoding: 'utf8' }).trim();
     if (status) {
-      run(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`, '2/3 Committing Changes');
+      execFileSync('git', ['commit', '-m', commitMsg], { stdio: 'inherit' });
     } else {
       console.log('ℹ️  No uncommitted changes in Git working tree.');
     }
-    run('git push origin main', 'Pushing to GitHub');
+    run('git push origin main', 'Pushing to GitHub', { timeout: 25000 });
   } catch (err) {
-    console.warn('⚠️  Git push step completed or already up to date.');
+    console.warn('⚠️  Git push step skipped or completed:', err.message);
   }
 
   // 3. Deploy directly to Vercel Production
@@ -86,12 +104,16 @@ async function main() {
       if (m) vercelToken = m[1];
     } catch {}
   }
-  const tokenFlag = vercelToken ? ` --token ${vercelToken}` : '';
-  run(`npx vercel --prod --yes${tokenFlag}`, '3/4 Deploying to Vercel Production');
-
-  // 4. Purge Cloudflare Edge Cache so visitors instantly see live changes
+  if (!vercelToken) throw new Error('Missing Vercel credentials');
   try {
-    run('node scripts/purge-cf-cache.mjs', '4/5 Purging Cloudflare Edge Cache');
+    execFileSync(process.execPath, ['node_modules/vercel/dist/vc.js', '--prod', '--yes', '--token', vercelToken], { stdio: 'inherit' });
+  } catch {
+    throw new Error('Vercel deployment failed');
+  }
+
+  // 4. Purge Cloudflare Edge Cache globally on code deploy so new logos/assets go live immediately
+  try {
+    run('node scripts/purge-cf-cache.mjs --all', '4/5 Purging Cloudflare Edge Cache');
   } catch (cfErr) {
     console.warn('⚠️ Cloudflare cache purge warning:', cfErr.message);
   }
@@ -99,12 +121,14 @@ async function main() {
   // 5. Ensure Telegram Welcome Bot Webhook is connected & active
   try {
     console.log('\n\x1b[36m⚡ [5/5 Verifying Telegram Webhook]\x1b[0m Connecting Telegram webhook...');
-    const botToken = process.env.TELEGRAM_BOT_TOKEN || '8741338089:AAHTpVcV1teL3c-XUMSOLJPX1FoadkPSoAg';
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    if (!botToken || !process.env.TELEGRAM_SECRET_TOKEN) throw new Error('Missing Telegram settings');
     const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/setWebhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url: 'https://www.allsitehub.site/api/telegram/webhook',
+        secret_token: process.env.TELEGRAM_SECRET_TOKEN,
         allowed_updates: ['message', 'callback_query', 'chat_member', 'my_chat_member', 'chat_join_request'],
         drop_pending_updates: false,
       }),

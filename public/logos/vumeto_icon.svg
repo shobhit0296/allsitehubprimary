@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="vumetoIconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b892ff"/>
+      <stop offset="50%" stop-color="#9869fa"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0E1015"/>
+  <rect width="128" height="128" rx="28" stroke="rgba(152, 105, 250, 0.4)" stroke-width="2"/>
+  <g transform="translate(-18, -18) scale(0.68)">
+    <path d="M95 84H138L160 121 182 84H225L247 121 225 160H182L204 198 182 236H138L116 198 138 160H95L73 121Z" fill="url(#vumetoIconGrad)"/>
+  </g>
+</svg>

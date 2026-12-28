@@ -1,0 +1,86 @@
+{
+  "globalEnabled": true,
+  "globalPaused": false,
+  "desktopEnabled": true,
+  "mobileEnabled": true,
+  "maxAdsPerPage": 4,
+  "rotationMode": "priority",
+  "disabledPositions": [],
+  "excludedPages": [
+    "/donate",
+    "/support"
+  ],
+  "excludedCategories": [],
+  "consentRequired": false,
+  "adsTxtContent": "google.com, pub-1348117799300846, DIRECT, f08c47fec0942fa0",
+  "networks": {
+    "monetag": {
+      "zoneId": "282088",
+      "scriptUrl": "https://quge5.com/88/tag.min.js",
+      "excludePaths": [
+        "/donate",
+        "/support"
+      ],
+      "enabled": false
+    },
+    "adsterraPopunder": {
+      "scriptUrl": "https://bibleearthquake.com/af/43/a8/af43a8a497a35fa461a277ea55d8898a.js",
+      "excludePaths": [
+        "/donate",
+        "/support"
+      ],
+      "enabled": true
+    },
+    "adsCoreTopScroll": {
+      "loaderId": "AdsCoreLoader106969",
+      "scriptUrl": "https://sads.adsboosters.xyz/7d5d63b1d7a48601a1a774c8e8d4a88a.js",
+      "excludePaths": [
+        "/donate",
+        "/support"
+      ],
+      "enabled": true
+    },
+    "cleverCoreTopScroll": {
+      "loaderId": "CleverCoreLoader106970",
+      "scriptUrl": "https://scripts.cleverwebserver.com/77d8d82dadf46681086f15ed2ce5ab08.js",
+      "excludePaths": [
+        "/donate",
+        "/support"
+      ],
+      "enabled": true
+    },
+    "vpnAffiliate": {
+      "label": "NordVPN",
+      "affiliateUrl": "https://nordvpn.com/?utm_medium=affiliates&utm_source=aff_xxxxxxxx",
+      "badge": "73% OFF",
+      "headline": "Some sites may be geo-blocked in your region",
+      "subtext": "Unblock & stream securely with NordVPN — trusted by 14M+ users",
+      "enabled": false
+    },
+    "adsense": {
+      "publisherId": "pub-1348117799300846",
+      "autoAds": false,
+      "enabled": false
+    },
+    "customTag": {
+      "enabled": true,
+      "label": "CloudFront Custom Tag (Test)",
+      "scriptUrl": "https://d3qz54uw3vi4mp.cloudfront.net/?wuzqd=1742112",
+      "excludePaths": [
+        "/donate",
+        "/support",
+        "/request"
+      ],
+      "delayMs": 500,
+      "cooldownMinutes": 2,
+      "maxLoadsPerSession": 5,
+      "requireInteraction": false
+    }
+  },
+  "campaigns": [],
+  "ads": [],
+  "trafficDistribution": {
+    "mode": "simultaneous"
+  },
+  "updatedAt": 1798217622382
+}

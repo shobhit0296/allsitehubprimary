@@ -1,0 +1,38 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 110" width="420" height="110">
+  <defs>
+    <!-- Vibrant Electric Red/Crimson Gradient -->
+    <linearGradient id="redGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF3B5C"/>
+      <stop offset="50%" stop-color="#E50914"/>
+      <stop offset="100%" stop-color="#B8000A"/>
+    </linearGradient>
+
+    <!-- Titanium White Metallic Gradient -->
+    <linearGradient id="whiteGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+
+    <!-- Crimson Neon Ambient Glow -->
+    <filter id="crimsonNeon" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#FF3B5C" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <g transform="translate(15, 12)">
+    <!-- Streamlined Modern Wordmark -->
+    <!-- "1" in bold neon crimson -->
+    <text x="35" y="72" font-family="system-ui, -apple-system, 'Montserrat', 'Inter', sans-serif" font-size="76" font-weight="950" fill="url(#redGlow)" filter="url(#crimsonNeon)" letter-spacing="-0.04em">1</text>
+
+    <!-- "FLEX" in sleek, premium titanium white with subtle crimson edge -->
+    <text x="96" y="72" font-family="system-ui, -apple-system, 'Montserrat', 'Inter', sans-serif" font-size="74" font-weight="900" fill="url(#whiteGlow)" letter-spacing="0.04em">FLEX</text>
+
+    <!-- Sleek mini speed-accent line below FLEX -->
+    <g transform="translate(98, 83)">
+      <rect x="0" y="0" width="220" height="3" rx="1.5" fill="url(#redGlow)" opacity="0.85" filter="url(#crimsonNeon)"/>
+      <!-- Play indicator triangle on the right -->
+      <polygon points="228,1.5 222,-2 222,5" fill="#FF3B5C"/>
+    </g>
+  </g>
+</svg>

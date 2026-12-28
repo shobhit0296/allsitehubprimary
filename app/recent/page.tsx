@@ -7,8 +7,9 @@ import PageFooter from '../components/PageFooter';
 import SiteCard from '../components/SiteCard';
 import Breadcrumbs from '../components/Breadcrumbs';
 import JsonLd from '../components/JsonLd';
+import ManagedAdSlot from '../components/ManagedAdSlot';
 
-export const revalidate = 60;
+export const revalidate = 300; // 5-min ISR + On-Demand Revalidation via writeDB
 
 export const metadata: Metadata = {
   title: 'Recently Added Websites & Tools',
@@ -28,9 +29,9 @@ export const metadata: Metadata = {
 export default async function RecentSitesPage() {
   const db = await readDB();
   
-  // Sort by addedAt timestamp descending
+  // Sort by addedAt timestamp descending (excluding hidden sites)
   const recentSites = [...db.sites]
-    .filter(s => s.addedAt)
+    .filter(s => !s.isHidden && s.addedAt)
     .sort((a, b) => b.addedAt - a.addedAt)
     .slice(0, 48);
 
@@ -78,6 +79,8 @@ export default async function RecentSitesPage() {
           </p>
         </div>
 
+        <ManagedAdSlot position="in_content" className="mb-8" />
+
         <div className="sites-grid">
           {recentSites.map(site => {
             const dateStr = new Date(site.addedAt).toLocaleDateString('en-US', {
@@ -93,6 +96,7 @@ export default async function RecentSitesPage() {
                   <span>{dateStr}</span>
                   <Link
                     href={`/site/${slugify(site.name)}`}
+                    prefetch={false}
                     className="text-blue-400 hover:text-blue-300 font-medium transition-colors"
                   >
                     Details →
@@ -102,6 +106,8 @@ export default async function RecentSitesPage() {
             );
           })}
         </div>
+
+        <ManagedAdSlot position="footer_banner" className="mt-10" />
       </main>
 
       <PageFooter />

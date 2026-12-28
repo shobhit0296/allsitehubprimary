@@ -29,6 +29,7 @@ const dataTsContent = `export interface Site {
   isFeatured: boolean;
   description: string;
   faviconUrl?: string;   // auto-resolved at runtime by SiteIcon — no need to hardcode
+  customLogo?: boolean;  // whether a custom wide logo was uploaded or flagged
   addedAt: number;
   order: number;         // manual ranking — lower shows first, scoped within its category
 }
@@ -46,6 +47,8 @@ export const CATEGORIES: Category[] = [
   { name: 'Live TV & Sports', icon: '📺', description: 'Live TV channels and sports streaming.' },
   { name: 'Paid',           icon: '💳', description: 'Premium paid streaming services.' },
   { name: 'Apps',           icon: '📱', description: 'Media players and streaming apps.' },
+  { name: 'Download',       icon: '⚡', description: 'Direct high-speed movie, software and game download sites.' },
+  { name: 'Games',          icon: '🎮', description: 'Free and cracked PC and console games.' },
 ];
 
 export const REGIONS = [

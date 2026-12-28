@@ -1,23 +1,107 @@
 import fs from 'fs';
 
-const env = fs.readFileSync('.env.local', 'utf8');
-const match = env.match(/CLOUDFLARE_API_TOKEN=([^\r\n]+)/);
-const token = match ? match[1].replace(/["']/g, '').trim() : '';
-const zoneId = 'cd22aaa61fd8b649cb501d06c9ac1fc3';
+let globalKey = process.env.CLOUDFLARE_GLOBAL_KEY;
+let email = process.env.CLOUDFLARE_EMAIL || 'Shobhitverma9336@gmail.com';
+let token = process.env.CLOUDFLARE_PURGE_TOKEN || process.env.CLOUDFLARE_API_TOKEN;
+try {
+  const env = fs.readFileSync('.env.local', 'utf8');
+  const mKey = env.match(/CLOUDFLARE_GLOBAL_KEY=["']?([^"'\r\n]+)/);
+  if (mKey) globalKey = mKey[1];
+  const mEmail = env.match(/CLOUDFLARE_EMAIL=["']?([^"'\r\n]+)/);
+  if (mEmail) email = mEmail[1];
+  const mToken = env.match(/CLOUDFLARE_API_TOKEN=["']?([^"'\r\n]+)/);
+  if (mToken) token = mToken[1];
+} catch {}
+const zoneId = process.env.CLOUDFLARE_ZONE_ID || 'cd22aaa61fd8b649cb501d06c9ac1fc3';
 
-if (!token) {
-  console.log('No token found in .env.local');
-  process.exit(1);
+const headers = globalKey ? {
+  'X-Auth-Email': email,
+  'X-Auth-Key': globalKey,
+  'Content-Type': 'application/json'
+} : {
+  'Authorization': `Bearer ${token}`,
+  'Content-Type': 'application/json'
+};
+
+const purgeAll = process.argv.includes('--all');
+
+const targetFiles = [
+  'https://allsitehub.site/',
+  'https://www.allsitehub.site/',
+  'https://allsitehub.site/support',
+  'https://www.allsitehub.site/support',
+  'https://allsitehub.site/donate',
+  'https://www.allsitehub.site/donate',
+  'https://allsitehub.site/recent',
+  'https://www.allsitehub.site/recent',
+  'https://allsitehub.site/collections',
+  'https://www.allsitehub.site/collections',
+  'https://allsitehub.site/about',
+  'https://www.allsitehub.site/about',
+  'https://allsitehub.site/benefits',
+  'https://www.allsitehub.site/benefits',
+  'https://allsitehub.site/api/sites',
+  'https://www.allsitehub.site/api/sites',
+  'https://allsitehub.site/api/social',
+  'https://www.allsitehub.site/api/social',
+  'https://allsitehub.site/api/donations',
+  'https://www.allsitehub.site/api/donations',
+  'https://allsitehub.site/api/settings',
+  'https://www.allsitehub.site/api/settings',
+  'https://allsitehub.site/icon.svg?v=20261020',
+  'https://www.allsitehub.site/icon.svg?v=20261020',
+  'https://allsitehub.site/icon.png?v=20261020',
+  'https://www.allsitehub.site/icon.png?v=20261020',
+  'https://allsitehub.site/apple-touch-icon.png?v=20261020',
+  'https://www.allsitehub.site/apple-touch-icon.png?v=20261020',
+  'https://allsitehub.site/manifest.webmanifest?v=20261020',
+  'https://www.allsitehub.site/manifest.webmanifest?v=20261020',
+  'https://allsitehub.site/sitemap.xml',
+  'https://www.allsitehub.site/sitemap.xml',
+];
+
+async function runPurge() {
+  if (purgeAll) {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ purge_everything: true }),
+    });
+    return res.json();
+  }
+
+  let lastResult = null;
+  for (let i = 0; i < targetFiles.length; i += 30) {
+    const batch = targetFiles.slice(i, i + 30);
+    const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ files: batch }),
+    });
+    lastResult = await res.json();
+    if (!lastResult?.success) return lastResult;
+  }
+  return lastResult;
 }
 
-const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
-  method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({ purge_everything: true })
-});
+const data = await runPurge();
+console.log('Cloudflare purge result:', data.success ? (purgeAll ? 'SUCCESS (Everything Purged Globally)' : 'SUCCESS (Targeted)') : data);
 
-const data = await res.json();
-console.log('Cloudflare purge result:', data.success ? 'SUCCESS' : data);
+if (data.success) {
+  console.log('⚡ Pre-warming Cloudflare Edge cache to shield Vercel origin...');
+  try {
+    await Promise.all([
+      fetch('https://www.allsitehub.site/').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/support').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/donate').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/recent').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/collections').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/about').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/api/sites').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/api/social').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/api/settings').then(r => r.text()).catch(() => {}),
+      fetch('https://www.allsitehub.site/sitemap.xml').then(r => r.text()).catch(() => {}),
+    ]);
+    console.log('✅ Cloudflare Edge cache pre-warmed! Next visitor gets instant 0ms Cache HIT.');
+  } catch {}
+}

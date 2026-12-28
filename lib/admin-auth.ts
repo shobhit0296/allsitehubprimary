@@ -9,12 +9,10 @@ const MAX_ATTEMPTS = 5;
 const LOCK_MS = 15 * 60 * 1000; // 15 min
 const attempts = new Map<string, { count: number; lockUntil: number }>();
 
-const DEFAULT_SESSION_SECRET = '3fc72e67dee9568f43fad635af72599ac11e5f119c530469f1cdb8dba756d59a';
-const DEFAULT_PASSWORD = 'shobhitallsitehubadmin811591448';
-const ALLOWED_PANEL_PATHS = ['shobhitadmin', 'ash-ctrl-c1f3ce7d'];
-
 function getSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET?.trim() || DEFAULT_SESSION_SECRET;
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (!secret) throw new Error('Admin sessions are not configured');
+  return secret;
 }
 
 function sign(payload: string): string {
@@ -36,7 +34,7 @@ export function createSessionToken(): string {
 }
 
 export function verifySessionToken(token: string | undefined | null): boolean {
-  if (!token) return false;
+  if (!token || !process.env.ADMIN_SESSION_SECRET?.trim() || !/^\d{13}\.[a-f0-9]{64}$/.test(token)) return false;
   const dot = token.indexOf('.');
   if (dot === -1) return false;
   const payload = token.slice(0, dot);
@@ -49,32 +47,17 @@ export function verifySessionToken(token: string | undefined | null): boolean {
 
 /** Constant-time password comparison against allowed passwords. */
 export function checkPassword(input: string): boolean {
-  const allowed = Array.from(new Set([
-    'shobhitallsitehubadmin811591448',
-    DEFAULT_PASSWORD,
-    process.env.ADMIN_PASSWORD?.trim(),
-  ])).filter(Boolean) as string[];
-
-  for (const expected of allowed) {
-    const inputBuf = Buffer.from(input);
-    const expectedBuf = Buffer.from(expected);
-    const paddedInput = Buffer.concat([inputBuf, Buffer.alloc(Math.max(0, expectedBuf.length - inputBuf.length))]);
-    const matchesLength = inputBuf.length === expectedBuf.length;
-    const bytesMatch = crypto.timingSafeEqual(paddedInput.subarray(0, expectedBuf.length), expectedBuf);
-    if (matchesLength && bytesMatch) {
-      return true;
-    }
-  }
-  return false;
+  const expected = process.env.ADMIN_PASSWORD?.trim();
+  if (!expected || !process.env.ADMIN_SESSION_SECRET?.trim()) return false;
+  const digest = (value: string) => crypto.createHash('sha256').update(value).digest();
+  return crypto.timingSafeEqual(digest(input), digest(expected));
 }
 
 import { Redis } from '@upstash/redis';
 
-const DEFAULT_KV_URL = "https://tight-katydid-177010.upstash.io";
-const DEFAULT_KV_TOKEN = "gQAAAAAAArNyAAIgcDI4NzA1NzRjMTUzMDI0MzRlYTgyZWJlMjhiNDk1NzAxNQ";
 
-const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || DEFAULT_KV_URL;
-const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || DEFAULT_KV_TOKEN;
+const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const redis = redisUrl && redisToken ? new Redis({ url: redisUrl, token: redisToken }) : null;
 
 /** Distributed per-IP brute-force lockout for login with in-memory fallback. */
@@ -160,18 +143,8 @@ export function isAdminRequest(req: NextRequest): boolean {
 export function isPanelSegment(segment: string | undefined): boolean {
   if (!segment) return false;
   const configured = process.env.ADMIN_PANEL_PATH?.trim();
-  const validPaths = new Set<string>();
-  if (configured) validPaths.add(configured);
-  for (const p of ALLOWED_PANEL_PATHS) {
-    validPaths.add(p);
-  }
-
-  for (const path of validPaths) {
-    const a = Buffer.from(segment);
-    const b = Buffer.from(path);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-      return true;
-    }
-  }
-  return false;
+  if (!configured) return false;
+  const a = Buffer.from(segment);
+  const b = Buffer.from(configured);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }

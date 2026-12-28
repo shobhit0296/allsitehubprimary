@@ -1,26 +1,23 @@
+import { isAdminRequest } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, SITE_URL } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/**
- * Endpoint to configure, verify, or remove the Telegram Webhook
- *
- * GET /api/telegram/set-webhook
- * GET /api/telegram/set-webhook?action=info
- * GET /api/telegram/set-webhook?action=delete
- */
-export async function GET(req: NextRequest) {
-  const token = req.nextUrl.searchParams.get('token') || TELEGRAM_BOT_TOKEN;
+export async function POST(req: NextRequest) {
+  if (!isAdminRequest(req) || req.headers.get('origin') !== req.nextUrl.origin) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  const token = TELEGRAM_BOT_TOKEN;
   const action = req.nextUrl.searchParams.get('action') || 'set';
-  const customUrl = req.nextUrl.searchParams.get('url');
-
+  if (action === 'set' && !TELEGRAM_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: 'Webhook secret required' }, { status: 503 });
+  }
   if (!token) {
     return NextResponse.json(
       {
-        error: 'TELEGRAM_BOT_TOKEN is not configured in .env.local or passed via ?token= parameter.',
-        help: 'Create a bot with @BotFather on Telegram, copy the token, and add TELEGRAM_BOT_TOKEN to your environment variables.',
+        error: 'TELEGRAM_BOT_TOKEN is not configured in .env.local.',
       },
       { status: 400 },
     );
@@ -101,12 +98,13 @@ export async function GET(req: NextRequest) {
   }
 
   // Action: Set webhook
-  let webhookUrl = customUrl || `${SITE_URL}/api/telegram/webhook`;
+  if (action !== 'set') return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+  let webhookUrl = `${SITE_URL}/api/telegram/webhook`;
   // Ensure we don't accidentally set apex domain that redirects with 308
   webhookUrl = webhookUrl.replace(/^https?:\/\/allsitehub\.site/i, 'https://www.allsitehub.site');
 
   try {
-    const payload: Record<string, any> = {
+    const payload: Record<string, unknown> = {
       url: webhookUrl,
       allowed_updates: ['message', 'callback_query', 'chat_member', 'my_chat_member', 'chat_join_request'],
       drop_pending_updates: true,

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <clipPath id="tin-arch"><path d="M0 0h100v100Q50 91.5 0 100Z"/></clipPath>
+    <linearGradient gradientUnits="userSpaceOnUse" id="tin-dl" x1="18" x2="50" y1="0" y2="100">
+      <stop offset="0" stop-color="#eb0d18"/>
+      <stop offset="1" stop-color="#d50914"/>
+    </linearGradient>
+    <linearGradient gradientUnits="userSpaceOnUse" id="tin-dr" x1="82" x2="50" y1="0" y2="100">
+      <stop offset="0" stop-color="#b1060f"/>
+      <stop offset="0.55" stop-color="#8e050d"/>
+      <stop offset="1" stop-color="#650307"/>
+    </linearGradient>
+    <filter height="130%" id="tin-soft" width="160%" x="-30%" y="-15%">
+      <feDropShadow dx="0" dy="0" flood-color="#000" flood-opacity="0.55" stdDeviation="1.7"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#tin-arch)">
+    <path d="M50 0h50v28H66v72H50z" fill="url(#tin-dr)" filter="url(#tin-soft)"/>
+    <path d="M0 0h50v28H50v72H34V28H0z" fill="url(#tin-dl)" filter="url(#tin-soft)"/>
+  </g>
+</svg>

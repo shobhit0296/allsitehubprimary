@@ -1,5 +1,5 @@
 export const TELEGRAM_BOT_TOKEN =
-  process.env.TELEGRAM_BOT_TOKEN || '8741338089:AAHTpVcV1teL3c-XUMSOLJPX1FoadkPSoAg';
+  process.env.TELEGRAM_BOT_TOKEN || '';
 export const TELEGRAM_BOT_ID = Number(process.env.TELEGRAM_BOT_ID || '8741338089');
 export const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_SECRET_TOKEN || '';
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.allsitehub.site').replace(
@@ -8,18 +8,16 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.allsit
 );
 export const FREEWEBSTUFF_URL = 'https://freewebstuff.site/';
 export const MOVIESNET_URL = 'https://moviesnet.site/';
-export const DISCORD_URL = 'https://discord.gg/YERdvA6zb';
+export const DISCORD_URL = 'https://discord.gg/XCdUpWyxG';
 export const TELEGRAM_GROUP_URL = 'https://t.me/+gWOCVAqtcXxkZDk9';
 
 import { Redis } from '@upstash/redis';
 
-const DEFAULT_KV_URL = "https://tight-katydid-177010.upstash.io";
-const DEFAULT_KV_TOKEN = "gQAAAAAAArNyAAIgcDI4NzA1NzRjMTUzMDI0MzRlYTgyZWJlMjhiNDk1NzAxNQ";
-const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || DEFAULT_KV_URL;
-const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || DEFAULT_KV_TOKEN;
-export const telegramRedis = new Redis({ url: redisUrl, token: redisToken });
+const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+export const telegramRedis = new Redis({ url: redisUrl ?? '', token: redisToken ?? '' });
 
-export async function logTelegramEvent(event: Record<string, any>) {
+export async function logTelegramEvent(event: Record<string, unknown>) {
   try {
     const entry = JSON.stringify({
       time: new Date().toISOString(),
@@ -37,7 +35,7 @@ export async function logTelegramEvent(event: Record<string, any>) {
  * Throttled via Redis so it checks at most once every 10 minutes, unless force=true.
  */
 export async function ensureTelegramWebhookActive(token = TELEGRAM_BOT_TOKEN, force = false) {
-  if (!token) return { ok: false, reason: 'no_token' };
+  if (!token || !TELEGRAM_WEBHOOK_SECRET) return { ok: false, reason: 'missing_config' };
   const checkKey = 'telegram:webhook_last_verified';
   try {
     if (!force) {
@@ -63,6 +61,7 @@ export async function ensureTelegramWebhookActive(token = TELEGRAM_BOT_TOKEN, fo
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           url: expectedUrl,
+          secret_token: TELEGRAM_WEBHOOK_SECRET,
           allowed_updates: ['message', 'callback_query', 'chat_member', 'my_chat_member', 'chat_join_request'],
           drop_pending_updates: false,
         }),
@@ -93,7 +92,7 @@ interface SendMessageOptions {
   parse_mode?: 'HTML' | 'MarkdownV2' | 'Markdown';
   disable_web_page_preview?: boolean;
   reply_to_message_id?: number;
-  reply_markup?: any;
+  reply_markup?: Record<string, unknown>;
 }
 
 /**
@@ -107,7 +106,7 @@ export async function sendTelegramMessage(options: SendMessageOptions, token = T
   }
 
   try {
-    const payload: Record<string, any> = {
+    const payload: Record<string, unknown> = {
       chat_id: options.chat_id,
       text: options.text,
       parse_mode: options.parse_mode || 'HTML',
@@ -190,17 +189,80 @@ export async function deleteTelegramMessage(chatId: number | string, messageId: 
   }
 }
 
+// In-memory locks to provide instantaneous (0ms) synchronous deduplication
+// against concurrent webhook triggers hitting the same serverless instance.
+const inMemoryWelcomedUsers = new Map<string, number>();
+const inMemoryProcessedUpdates = new Map<number, number>();
+
 /**
- * Checks if a member was recently welcomed (within 10 seconds) to prevent double welcomes
+ * Checks if a Telegram update was already received and processed.
+ * Prevents duplicate actions when Telegram retries webhook delivery.
+ */
+export async function isUpdateAlreadyProcessed(updateId: number): Promise<boolean> {
+  if (!updateId) return false;
+  const now = Date.now();
+
+  // 1. Instantaneous synchronous in-memory check (0ms)
+  const cachedExp = inMemoryProcessedUpdates.get(updateId);
+  if (cachedExp && cachedExp > now) {
+    return true;
+  }
+  inMemoryProcessedUpdates.set(updateId, now + 120_000); // 2 minutes TTL
+
+  // Auto-cleanup stale memory entries if the map grows
+  if (inMemoryProcessedUpdates.size > 500) {
+    for (const [k, exp] of inMemoryProcessedUpdates) {
+      if (exp <= now) inMemoryProcessedUpdates.delete(k);
+    }
+  }
+
+  // 2. Distributed atomic SET NX check across serverless instances
+  try {
+    const res = await telegramRedis.set(`telegram:update:${updateId}`, 1, { nx: true, ex: 120 });
+    return res !== 'OK';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Atomically checks and locks a member welcome event.
+ * Combines synchronous in-memory locking (0ms) with Redis atomic SET NX (120s TTL)
+ * to guarantee that multiple concurrent Telegram webhook updates (such as
+ * message.new_chat_members and chat_member firing together for the same join)
+ * NEVER send duplicate welcome messages.
  */
 export async function isUserRecentlyWelcomed(chatId: number | string, userId: number | string): Promise<boolean> {
-  const key = `telegram:welcomed:${chatId}:${userId}`;
+  if (!chatId || !userId) return false;
+  const lockKey = `${chatId}:${userId}`;
+  const now = Date.now();
+
+  // 1. Instantaneous synchronous in-memory lock (0ms)
+  const memExp = inMemoryWelcomedUsers.get(lockKey);
+  if (memExp && memExp > now) {
+    return true; // Already processed or in-progress on this instance
+  }
+  inMemoryWelcomedUsers.set(lockKey, now + 120_000); // 120s memory lock
+
+  // Auto-cleanup stale memory entries
+  if (inMemoryWelcomedUsers.size > 500) {
+    for (const [k, exp] of inMemoryWelcomedUsers) {
+      if (exp <= now) inMemoryWelcomedUsers.delete(k);
+    }
+  }
+
+  // 2. Distributed atomic SET NX in Upstash Redis
+  const redisKey = `telegram:welcomed:${chatId}:${userId}`;
   try {
-    const exists = await telegramRedis.get(key);
-    if (exists) return true;
-    await telegramRedis.set(key, 1, { ex: 10 }); // 10s cooldown
+    const res = await telegramRedis.set(redisKey, 1, { nx: true, ex: 120 });
+    // If res is null or anything other than 'OK', another request already set it!
+    if (res !== 'OK') {
+      return true;
+    }
     return false;
-  } catch {
+  } catch (err) {
+    console.warn('[Telegram Lock Warning]:', err);
+    // If Redis is unreachable, rely on the in-memory lock
     return false;
   }
 }
@@ -302,4 +364,14 @@ export function escapeHtml(str: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+type TelegramUser = { id: number; username?: string; first_name: string; is_bot: boolean };
+type ChatEvent = { chat: { id: number; title?: string; type: string }; from: TelegramUser };
+export interface TelegramUpdate {
+  update_id: number;
+  message?: ChatEvent & { text?: string; message_id: number; new_chat_members?: TelegramUser[] };
+  chat_member?: ChatEvent & { old_chat_member: { is_member?: boolean; status: string }; new_chat_member: { is_member?: boolean; status: string; user: TelegramUser } };
+  my_chat_member?: ChatEvent;
+  chat_join_request?: ChatEvent;
 }

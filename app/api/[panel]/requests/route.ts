@@ -131,7 +131,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   const singleId = url.searchParams.get('id');
   const idsParam = url.searchParams.get('ids');
 
-  let idsToDelete: string[] = [];
+  const idsToDelete: string[] = [];
 
   if (singleId) {
     idsToDelete.push(singleId);

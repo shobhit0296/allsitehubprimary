@@ -47,7 +47,7 @@ export function useLiveOnlineCounter(): number {
 
   useEffect(() => {
     // Set initial client-side value inside current range
-    setCount(generateInitialLiveUserCount());
+    const frame = requestAnimationFrame(() => setCount(generateInitialLiveUserCount()));
 
     let timeoutId: NodeJS.Timeout;
 
@@ -89,6 +89,7 @@ export function useLiveOnlineCounter(): number {
     scheduleNextTick();
 
     return () => {
+      cancelAnimationFrame(frame);
       if (timeoutId) clearTimeout(timeoutId);
     };
   }, []);

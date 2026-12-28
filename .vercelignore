@@ -1,0 +1,10 @@
+
+data/db.private.json
+.env*
+.next
+.open-next
+.netlify
+.wrangler
+.vercel_global
+scratch
+tbcpl

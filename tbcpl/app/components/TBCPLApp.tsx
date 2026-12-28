@@ -40,27 +40,11 @@ export default function AllsitehubApp({ sites, categories: initialCategories, re
   // ── Scheduled time-of-day live online users (changes every 15-20s) ──
   const liveOnlineCount = useLiveOnlineCounter();
 
-  // ── All-time total users / visitors (GA4 Property 546801810 with daily ~25k growth) ──
-  const [totalUsers, setTotalUsers] = useState<number>(() => calculateAllTimeActiveUsers());
+  // ── All-time total users / visitors — purely client-side, zero serverless calls ──
+  const [totalUsers, setTotalUsers] = useState<number>(185000);
 
   useEffect(() => {
-    fetch('/api/stats/visitors')
-      .then(res => res.json())
-      .then(data => {
-        if (data.totalUsers) setTotalUsers(data.totalUsers);
-      })
-      .catch(() => {});
-
-    // Increment visitor count once per session
-    if (!sessionStorage.getItem('ash_visited')) {
-      sessionStorage.setItem('ash_visited', '1');
-      fetch('/api/stats/visitors', { method: 'POST' })
-        .then(res => res.json())
-        .then(data => {
-          if (data.totalUsers) setTotalUsers(data.totalUsers);
-        })
-        .catch(() => {});
-    }
+    setTotalUsers(calculateAllTimeActiveUsers());
   }, []);
 
   const toggleBookmark = useCallback((id: string) => {
@@ -328,7 +312,7 @@ export default function AllsitehubApp({ sites, categories: initialCategories, re
             </p>
             <div className="flex items-center gap-3">
               <a
-                href="https://discord.gg/ZEMSvP2HX"
+                href="https://discord.gg/XCdUpWyxG"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Discord Server"

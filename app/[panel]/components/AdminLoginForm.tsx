@@ -1,14 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+  IconAlert,
+  IconEye,
+  IconEyeOff,
+  IconLock,
+  IconMoon,
+  IconShield,
+  IconSun,
+} from './AdminIcons';
 
 export default function AdminLoginForm({ panel }: { panel: string }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const router = useRouter();
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem('ash_admin_theme');
+        if (saved === 'light' || saved === 'dark') setTheme(saved);
+      } catch {}
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      localStorage.setItem('ash_admin_theme', next);
+    } catch {}
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,160 +57,226 @@ export default function AdminLoginForm({ panel }: { panel: string }) {
         router.refresh();
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(res.status === 429 ? 'Too many attempts. Try again in 15 minutes.' : (data.error ?? 'Invalid password'));
+        setError(
+          res.status === 429
+            ? 'Too many login attempts. Please wait 15 minutes and try again.'
+            : (data.error ?? 'Invalid administrator password.')
+        );
       }
     } catch {
-      setError('Connection error. Please try again.');
+      setError('Connection error. Please check your network and try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const [showPassword, setShowPassword] = useState(false);
-
   return (
     <div
+      data-admin-shell="true"
+      data-admin-theme={theme}
       style={{
         minHeight: '100vh',
-        background: 'var(--bg-base)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '20px',
+        padding: 20,
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* Background glow */}
-      <div style={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%,-50%)', width: 500, height: 500, background: 'radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
-
-      {/* Card */}
+      {/* Subtle atmospheric radial accents */}
       <div
+        aria-hidden="true"
         style={{
-          background: 'var(--bg-surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 20,
-          padding: '40px 36px',
+          position: 'absolute',
+          top: '18%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: 680,
+          height: 460,
+          background:
+            theme === 'dark'
+              ? 'radial-gradient(ellipse at center, rgba(124,58,237,0.16) 0%, rgba(6,182,212,0.06) 45%, transparent 72%)'
+              : 'radial-gradient(ellipse at center, rgba(124,58,237,0.1) 0%, rgba(56,189,248,0.06) 45%, transparent 72%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="ash-btn ash-btn-icon"
+        aria-label="Toggle theme"
+        title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        style={{ position: 'absolute', top: 20, right: 20, zIndex: 2 }}
+      >
+        {theme === 'dark' ? <IconSun size={16} /> : <IconMoon size={16} />}
+      </button>
+
+      <div
+        className="ash-card ash-modal-panel"
+        style={{
           width: '100%',
-          maxWidth: 400,
+          maxWidth: 420,
+          padding: '36px 32px',
           position: 'relative',
           zIndex: 1,
-          boxShadow: '0 24px 80px rgba(0,0,0,0.5)',
+          boxShadow: 'var(--ash-shadow-lg)',
         }}
       >
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 28 }}>
-          <div style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 16px rgba(139,92,246,0.4)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M4 6h16M4 12h10M4 18h13" stroke="white" strokeWidth="2.2" strokeLinecap="round"/>
-            </svg>
+        {/* Brand */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28 }}>
+          <div
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 8px 24px rgba(124, 58, 237, 0.35)',
+              overflow: 'hidden',
+              flexShrink: 0,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icon.png?v=20261020"
+              alt="AllSiteHub"
+              width={26}
+              height={26}
+              style={{ width: 26, height: 26, objectFit: 'contain' }}
+            />
           </div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 17, letterSpacing: '-0.03em', color: 'var(--text-primary)' }}>
-              All<span style={{ background: 'var(--gradient)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>site</span>hub
+            <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: '-0.03em', color: 'var(--ash-text)' }}>
+              AllSiteHub
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: -1 }}>Admin Panel</div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ash-accent-text)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              Admin Console
+            </div>
           </div>
         </div>
 
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6, letterSpacing: '-0.03em' }}>
-          Welcome back 👋
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ash-text)', letterSpacing: '-0.03em', margin: 0 }}>
+          Sign in to your workspace
         </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 28 }}>
-          Enter your admin password to continue
+        <p style={{ color: 'var(--ash-muted)', fontSize: 13, marginTop: 6, marginBottom: 24, lineHeight: 1.5 }}>
+          Protected directory control center. Enter your administrator password to continue.
         </p>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Password field */}
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 7, letterSpacing: '0.02em' }}>
-              PASSWORD
+            <label
+              htmlFor="ash-admin-password"
+              style={{
+                display: 'block',
+                fontSize: 11.5,
+                fontWeight: 600,
+                color: 'var(--ash-text-2)',
+                marginBottom: 7,
+              }}
+            >
+              Administrator Password
             </label>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <span
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  color: 'var(--ash-muted)',
+                  display: 'flex',
+                  pointerEvents: 'none',
+                }}
+              >
+                <IconLock size={15} />
+              </span>
               <input
+                id="ash-admin-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••••"
+                placeholder="Enter password"
                 required
                 autoFocus
+                autoComplete="current-password"
+                className="ash-input"
                 style={{
-                  width: '100%',
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 10,
-                  padding: '11px 44px 11px 14px',
-                  color: 'var(--text-primary)',
-                  fontSize: 14,
-                  outline: 'none',
-                  transition: 'border-color 0.15s, box-shadow 0.15s',
-                  letterSpacing: showPassword ? 'normal' : '0.1em',
+                  paddingLeft: 38,
+                  paddingRight: 42,
+                  paddingTop: 11,
+                  paddingBottom: 11,
+                  letterSpacing: showPassword ? 'normal' : '0.08em',
                 }}
-                onFocus={e => { e.currentTarget.style.borderColor = 'var(--text-accent)'; e.currentTarget.style.boxShadow = '0 0 0 3px var(--glow)'; }}
-                onBlur={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; }}
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                onClick={() => setShowPassword(v => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 style={{
                   position: 'absolute',
-                  right: 12,
+                  right: 10,
                   background: 'none',
                   border: 'none',
-                  color: 'var(--text-muted)',
+                  color: 'var(--ash-muted)',
                   cursor: 'pointer',
                   padding: 4,
-                  fontSize: 15,
                   display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  userSelect: 'none',
                 }}
-                title={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? '👁️' : '👁️‍🗨️'}
+                {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
               </button>
             </div>
           </div>
 
-          {/* Error */}
           {error && (
-            <div style={{ background: 'rgba(244,63,94,0.08)', border: '1px solid rgba(244,63,94,0.2)', borderRadius: 8, padding: '10px 14px', color: 'var(--red)', fontSize: 13 }}>
-              {error}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 8,
+                background: 'var(--ash-rose-soft)',
+                border: '1px solid rgba(244,63,94,0.32)',
+                borderRadius: 10,
+                padding: '10px 12px',
+                color: 'var(--ash-rose-text)',
+                fontSize: 12.5,
+                lineHeight: 1.45,
+              }}
+            >
+              <IconAlert size={15} style={{ marginTop: 1 }} />
+              <span>{error}</span>
             </div>
           )}
 
-          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            style={{
-              width: '100%',
-              background: loading ? 'rgba(139,92,246,0.5)' : 'var(--gradient)',
-              border: 'none',
-              borderRadius: 10,
-              padding: '12px',
-              color: '#fff',
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              transition: 'opacity 0.15s, transform 0.15s',
-              boxShadow: loading ? 'none' : '0 4px 20px rgba(124,58,237,0.35)',
-            }}
-            onMouseEnter={e => { if (!loading) (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'none'; }}
+            className="ash-btn ash-btn-primary"
+            style={{ width: '100%', padding: '11px 16px', fontSize: 13.5 }}
           >
-            {loading ? 'Signing in...' : 'Sign In →'}
+            <IconShield size={16} />
+            {loading ? 'Verifying session...' : 'Sign in to Control Panel'}
           </button>
         </form>
 
-        <div style={{ marginTop: 24, textAlign: 'center' }}>
-          <Link href="/" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none', transition: 'color 0.15s' }}
-            onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-accent)')}
-            onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
-          >
-            ← Back to Allsitehub
+        <div
+          style={{
+            marginTop: 24,
+            paddingTop: 16,
+            borderTop: '1px solid var(--ash-border)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: 12,
+            color: 'var(--ash-muted)',
+          }}
+        >
+          <span>Rate-limited &amp; encrypted session</span>
+          <Link href="/" style={{ color: 'var(--ash-accent-text)', textDecoration: 'none', fontWeight: 600 }}>
+            ← Public Site
           </Link>
         </div>
       </div>

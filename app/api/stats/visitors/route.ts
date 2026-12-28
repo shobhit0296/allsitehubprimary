@@ -8,8 +8,12 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { calculateAllTimeActiveUsers } from '@/lib/activeUsers';
+import { requestIp } from '@/lib/admin-auth';
 
-export const runtime = 'nodejs';
+export const dynamic = 'force-static';
+export const revalidate = 86400;
+
+const postRateMap = new Map<string, { count: number; resetAt: number }>();
 
 const REDIS_URL = process.env.KV_REST_API_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN;
@@ -60,11 +64,28 @@ export async function GET() {
     totalUsers,
     propertyId: '546801810',
   }, {
-    headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' }
+    headers: {
+      'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
+      'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+      'Cloudflare-CDN-Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+    }
   });
 }
 
 export async function POST(req: NextRequest) {
+  const ip = requestIp(req);
+  const now = Date.now();
+  const entry = postRateMap.get(ip);
+  if (entry && now < entry.resetAt && entry.count >= 5) {
+    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  }
+  if (!entry || now >= entry.resetAt) {
+    if (postRateMap.size >= 1000) postRateMap.clear();
+    postRateMap.set(ip, { count: 1, resetAt: now + 60_000 });
+  } else {
+    entry.count += 1;
+  }
+
   const baseCount = calculateAllTimeActiveUsers();
   const increments = await redisIncrBy(REDIS_KEY, 1);
 

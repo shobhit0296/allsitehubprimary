@@ -59,7 +59,7 @@ export default function Hero({
           <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 mb-6 sm:mb-8 w-full">
             {/* Discord */}
             <a
-              href="https://discord.gg/ZEMSvP2HX"
+              href="https://discord.gg/XCdUpWyxG"
               target="_blank"
               rel="noopener noreferrer"
               className="social-cta-btn social-cta-discord group w-full sm:w-auto min-w-0 sm:min-w-[160px] touch-manipulation"
@@ -189,8 +189,13 @@ export default function Hero({
                   <div
                     className="font-headline text-xl sm:text-3xl md:text-4xl font-extrabold mb-0.5 sm:mb-1 text-[var(--text-primary)] tracking-tight"
                     suppressHydrationWarning
+                    title={`${totalUsers.toLocaleString()} all-time active users`}
                   >
-                    {totalUsers.toLocaleString()}+
+                    {totalUsers >= 1_000_000
+                      ? `${(totalUsers / 1_000_000).toFixed(1)}M+`
+                      : totalUsers >= 1_000
+                      ? `${(totalUsers / 1_000).toFixed(1)}K+`
+                      : `${totalUsers.toLocaleString()}+`}
                   </div>
                   <div className="text-[9.5px] sm:text-[11px] font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--text-muted)] truncate">
                     Active Users

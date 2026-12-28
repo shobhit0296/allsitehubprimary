@@ -19,7 +19,7 @@ function cfFetch(urlPath) {
       res.on('end', () => {
         try {
           resolve(JSON.parse(data));
-        } catch (e) {
+        } catch {
           resolve(data);
         }
       });

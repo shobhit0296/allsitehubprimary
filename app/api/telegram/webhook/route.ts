@@ -2,14 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   sendTelegramMessage,
   sendWelcomeAndCleanupOld,
-  buildWelcomeMessage,
+  type TelegramUpdate,
   buildInfoMessage,
   logTelegramEvent,
-  ensureTelegramWebhookActive,
+  isUpdateAlreadyProcessed,
   TELEGRAM_BOT_TOKEN,
   TELEGRAM_BOT_ID,
   TELEGRAM_WEBHOOK_SECRET,
-  SITE_URL,
 } from '@/lib/telegram';
 
 export const runtime = 'nodejs';
@@ -17,7 +16,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
-    // Optional secret token verification
+    if (!TELEGRAM_WEBHOOK_SECRET) return NextResponse.json({ ok: false }, { status: 503 });
     if (TELEGRAM_WEBHOOK_SECRET) {
       const headerSecret = req.headers.get('x-telegram-bot-api-secret-token');
       if (headerSecret !== TELEGRAM_WEBHOOK_SECRET) {
@@ -25,7 +24,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    let update: any;
+    let update: TelegramUpdate;
     try {
       update = await req.json();
     } catch {
@@ -34,6 +33,11 @@ export async function POST(req: NextRequest) {
 
     if (!update || typeof update !== 'object') {
       return NextResponse.json({ ok: true, unhandled: true });
+    }
+
+    // Deduplicate Telegram update delivery retries
+    if (update.update_id && (await isUpdateAlreadyProcessed(update.update_id))) {
+      return NextResponse.json({ ok: true, skipped_duplicate_update: true });
     }
 
     // Log the incoming update to Redis for real-time visibility and diagnostics
@@ -71,10 +75,7 @@ export async function POST(req: NextRequest) {
       from: fromUser,
     });
 
-    const botToken =
-      req.nextUrl.searchParams.get('token') ||
-      process.env.TELEGRAM_BOT_TOKEN ||
-      TELEGRAM_BOT_TOKEN;
+    const botToken = TELEGRAM_BOT_TOKEN;
     const botId = Number(process.env.TELEGRAM_BOT_ID || TELEGRAM_BOT_ID || 8741338089);
 
     // ── 1a. Handle New Chat Members (Welcome Message from service message) ──
@@ -214,41 +215,5 @@ export async function POST(req: NextRequest) {
 
 // Support GET for health checks & self-healing verification
 export async function GET() {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN;
-  let webhookInfo: any = null;
-  let autoRepaired = false;
-  let botUsername = 'allsitehub_bot';
-
-  try {
-    const healResult = await ensureTelegramWebhookActive(botToken, true);
-    autoRepaired = !!healResult.repaired;
-
-    const res = await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`);
-    const data = await res.json();
-    if (data.ok) {
-      webhookInfo = data.result;
-    }
-
-    const meRes = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
-    const meData = await meRes.json();
-    if (meData.ok && meData.result?.username) {
-      botUsername = meData.result.username;
-    }
-  } catch (err) {
-    console.warn('[Telegram Webhook Healthcheck Warning]:', err);
-  }
-
-  return NextResponse.json({
-    status: 'online',
-    service: 'AllSiteHub Telegram Webhook Handler',
-    time: new Date().toISOString(),
-    site: SITE_URL,
-    bot_id: TELEGRAM_BOT_ID,
-    bot_username: botUsername,
-    webhook_url: webhookInfo?.url || 'unregistered',
-    auto_repaired: autoRepaired,
-    pending_updates: webhookInfo?.pending_update_count ?? 0,
-    last_error: webhookInfo?.last_error_message || null,
-  });
+  return NextResponse.json({ configured: Boolean(TELEGRAM_WEBHOOK_SECRET && TELEGRAM_BOT_TOKEN) });
 }
-

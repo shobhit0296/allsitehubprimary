@@ -1,10 +1,10 @@
 # AllSiteHub Duplicate & Data Validation Report
 
-Generated: 2026-09-07T09:28:11.032Z
+Generated: 2026-12-08T17:34:25.245Z
 
 ## Summary
-- **Total Listings Audited**: 75
-- **Unique Canonical Domains**: 75
+- **Total Listings Audited**: 130
+- **Unique Canonical Domains**: 130
 - **Duplicate Domains**: 0
 - **Duplicate Slugs**: 0
 - **Invalid / Missing URLs**: 0
@@ -13,4 +13,4 @@ Generated: 2026-09-07T09:28:11.032Z
 No duplicate domains detected.
 
 ## Quality Threshold Gating Status
-60 sites have sparse descriptions (<15 chars) and will receive `noindex, follow` tag until enriched.
+55 sites have sparse descriptions (<15 chars) and will receive `noindex, follow` tag until enriched.

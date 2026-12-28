@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 76" width="340" height="76">
+  <defs>
+    <filter id="nmGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#E50914" flood-opacity="0.45" />
+    </filter>
+  </defs>
+  <g transform="translate(170, 52)" text-anchor="middle" filter="url(#nmGlow)">
+    <text font-family="'Bebas Neue', 'Oswald', 'Montserrat', 'Impact', sans-serif" 
+          font-size="52" 
+          font-weight="900" 
+          letter-spacing="5" 
+          fill="#E50914">NETMIRROR</text>
+  </g>
+</svg>
