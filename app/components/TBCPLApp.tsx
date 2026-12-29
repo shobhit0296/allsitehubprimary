@@ -58,12 +58,10 @@ const DirectorySearchInput = React.memo(function DirectorySearchInput({
   search,
   onSearchChange,
   resultCount,
-  showCountAndShortcut = false,
 }: {
   search: string;
   onSearchChange: (v: string) => void;
-  resultCount?: number;
-  showCountAndShortcut?: boolean;
+  resultCount: number;
 }) {
   return (
     <div className="directory-search relative group flex items-center bg-transparent h-[36px] px-1 transition-all duration-200 w-full sm:w-[220px] md:w-[250px] lg:w-[280px]">
@@ -80,47 +78,38 @@ const DirectorySearchInput = React.memo(function DirectorySearchInput({
         id="directory-search-input"
         aria-label="Search websites"
         type="search"
+        enterKeyHint="search"
+        autoCapitalize="none"
+        autoComplete="off"
+        spellCheck={false}
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur(); }}
         value={search}
         onChange={e => onSearchChange(e.target.value)}
         placeholder="Search sites..."
         className="w-full bg-transparent border-0 border-none outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 shadow-none focus:shadow-none px-2.5 text-[12.5px] sm:text-[13px] font-medium text-white placeholder:text-white/40 focus:placeholder:text-white/25 leading-none tracking-[-0.01em]"
       />
       {search ? (
-        showCountAndShortcut ? (
-          <div className="flex items-center gap-1.5 shrink-0 z-10">
-            <span className="text-[10px] font-mono font-bold text-cyan-300 bg-cyan-500/20 px-1.5 py-0.5 rounded-full border border-cyan-400/30 tabular-nums">
-              {resultCount}
-            </span>
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => onSearchChange('')}
-              className="w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer shrink-0 ml-0.5"
-            >
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-        ) : (
+        <div className="flex items-center gap-1.5 shrink-0 z-10">
+          <span className="text-[10px] font-mono font-bold text-cyan-300 bg-cyan-500/20 px-1.5 py-0.5 rounded-full border border-cyan-400/30 tabular-nums">
+            {resultCount}
+          </span>
           <button
             type="button"
             aria-label="Clear search"
             onClick={() => onSearchChange('')}
-            className="w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer shrink-0 ml-1 z-10"
+            className="w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer shrink-0 ml-0.5"
           >
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
-        )
-      ) : showCountAndShortcut ? (
+        </div>
+      ) : (
         <kbd className="hidden sm:inline-flex items-center text-[9.5px] font-mono font-medium text-white/35 group-hover:text-white/60 group-focus-within:!text-cyan-300/80 bg-transparent select-none shrink-0 tracking-wider transition-colors duration-200">
           ⌘K
         </kbd>
-      ) : null}
+      )}
     </div>
   );
 });
@@ -499,19 +488,6 @@ export default function AllsitehubApp({ sites, categories: initialCategories, so
     if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
   }, [pauseScrollSpyUntilSettled]);
 
-  // Memoize rightSlot for the first CategorySection so CategorySection React.memo stays effective
-  const firstCategoryRightSlot = useMemo(
-    () => (
-      <DirectorySearchInput
-        search={search}
-        onSearchChange={setSearch}
-        resultCount={filteredSites.length}
-        showCountAndShortcut
-      />
-    ),
-    [search, filteredSites.length],
-  );
-
   return (
     <div className="min-h-screen flex flex-col relative overflow-x-clip max-w-full">
       <div className="noise-overlay" />
@@ -666,7 +642,7 @@ export default function AllsitehubApp({ sites, categories: initialCategories, so
           {/* Mobile only (< lg): sticky horizontal category scroll */}
           <div
             ref={mobileCatContainerRef}
-            className="directory-chips flex lg:hidden sticky z-30 bg-[#07080c]/75 backdrop-blur-md py-2 sm:py-2.5 -mx-3 sm:-mx-5 px-3 sm:px-5 no-scrollbar gap-1.5 sm:gap-2 overflow-x-auto mb-5 sm:mb-7 overscroll-x-contain touch-auto transition-all duration-200"
+            className="directory-chips flex lg:hidden sticky z-30 bg-[#07080c]/75 backdrop-blur-md py-2 sm:py-2.5 -mx-3 sm:-mx-5 px-3 sm:px-5 no-scrollbar gap-1.5 sm:gap-2 overflow-x-auto mb-2 sm:mb-3 overscroll-x-contain touch-auto transition-all duration-200"
             style={{
               WebkitOverflowScrolling: 'touch',
               position: 'sticky',
@@ -703,11 +679,12 @@ export default function AllsitehubApp({ sites, categories: initialCategories, so
             ))}
           </div>
 
+          {/* Keep the same input mounted as categories and empty results change. */}
+          <div className="flex justify-end mb-3">
+            <DirectorySearchInput search={search} onSearchChange={setSearch} resultCount={filteredSites.length} />
+          </div>
           {visibleCategories.length === 0 ? (
             <div>
-              <div className="flex justify-end mb-4">
-                <DirectorySearchInput search={search} onSearchChange={setSearch} />
-              </div>
               <div className="flex flex-col items-center justify-center py-20 px-5 text-center">
                 <div className="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-xl mb-4">
                   <span className="material-symbols-outlined text-[26px] text-blue-400">search_off</span>
@@ -800,7 +777,6 @@ export default function AllsitehubApp({ sites, categories: initialCategories, so
                   sites={getSitesForCategory(cat.name)}
                   bookmarks={bookmarks}
                   onToggleBookmark={toggleBookmark}
-                  rightSlot={idx === 0 ? firstCategoryRightSlot : undefined}
                 />
                 {idx === 0 && (
                   <>

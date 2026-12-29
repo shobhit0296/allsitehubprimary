@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { usePublicConfig } from './PublicConfigProvider';
 
@@ -23,6 +24,8 @@ export function openCommunityModal() {
 
 export default function CommunityModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [surface, setSurface] = useState<HTMLElement | null>(null);
   const pathname = usePathname();
   const isDonationRoute =
     pathname === '/donate' ||
@@ -46,7 +49,11 @@ export default function CommunityModal() {
       const isDismissed = sessionStorage.getItem(STORAGE_KEY);
       if (!isDismissed) {
         const timer = setTimeout(() => {
-          setIsOpen(true);
+          // Do not interrupt typing or reopen after an early manual dismissal.
+          if (document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
+          try {
+            if (!sessionStorage.getItem(STORAGE_KEY)) setIsOpen(true);
+          } catch { /* Private mode can deny storage access. */ }
         }, 5000);
         return () => clearTimeout(timer);
       }
@@ -62,20 +69,23 @@ export default function CommunityModal() {
     return () => window.removeEventListener('open-community-modal', handleOpen);
   }, []);
 
-  // Lock body scroll while modal is open to preserve backdrop position
   useEffect(() => {
-    if (isOpen && typeof document !== 'undefined' && document.body) {
-      const originalStyle = window.getComputedStyle(document.body).overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        if (typeof document !== 'undefined' && document.body) {
-          document.body.style.overflow = originalStyle;
-        }
-      };
-    }
-  }, [isOpen]);
+    const modal = dialog.current;
+    // Keep the page usable if a browser cannot load the embedded document.
+    if (!modal || !isOpen || !surface) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    modal.showModal();
+    surface.querySelector('button')?.focus({ preventScroll: true });
+    return () => {
+      modal.close();
+      root.style.overflow = previous;
+    };
+  }, [isOpen, surface]);
 
   const handleClose = () => {
+    setSurface(null);
     setIsOpen(false);
     try {
       sessionStorage.setItem(STORAGE_KEY, '1');
@@ -86,178 +96,98 @@ export default function CommunityModal() {
 
   if (!isOpen) return null;
 
+  const links = [
+    { name: 'Discord Server', detail: 'Chat, requests & updates', icon: <DiscordIcon />, href: socialLinks.discord, color: '#a5adff' },
+    { name: 'Telegram Channel', detail: 'Fast domain notifications', icon: <TelegramIcon />, href: socialLinks.telegram, color: '#6fcaff' },
+    { name: 'Reddit Community', detail: 'Discussions & feedback', icon: <RedditIcon />, href: socialLinks.reddit, color: '#ff956d' },
+    { name: 'Discord Help Desk', detail: 'Payments & verification', icon: '?', href: socialLinks.discordHelp, color: '#62e3bc' },
+  ];
+
+  // A separate document keeps native taps inside the popup, including its
+  // backdrop. Only the four explicit links should open a new tab.
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="community-modal-title"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 animate-fade-in overscroll-none select-none bg-black/65 backdrop-blur-md transition-all duration-300"
-      onClick={handleClose}
+    <dialog
+      ref={dialog}
+      className="community-dialog"
+      aria-label="Join Our Community"
+      data-no-ad="true"
+      onCancel={handleClose}
     >
-      {/* ── Modal Card with Matte & Transparent Frosted Effect ── */}
-      <div
-        className="relative w-full max-w-[420px] mx-auto rounded-3xl p-6 sm:p-7 text-center overflow-hidden border border-[rgba(115,95,175,0.28)] animate-scale-in"
-        style={{
-          background: 'linear-gradient(165deg, rgba(22, 22, 30, 0.88) 0%, rgba(14, 14, 20, 0.94) 100%)',
-          backdropFilter: 'blur(32px) saturate(170%)',
-          WebkitBackdropFilter: 'blur(32px) saturate(170%)',
-          boxShadow: '0 24px 70px -12px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.5)',
+      <iframe
+        title="AllSiteHub community"
+        srcDoc={communityDocument}
+        onError={handleClose}
+        onLoad={event => {
+          const doc = event.currentTarget.contentDocument;
+          if (doc?.getElementById('community')) setSurface(doc.body);
         }}
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Subtle Ambient Inset Rim */}
-        <div
-          className="absolute -top-12 -left-12 w-36 h-36 rounded-full pointer-events-none blur-3xl opacity-20"
-          style={{ background: '#735faf' }}
-        />
-
-        {/* Close Button */}
-        <button
-          onClick={handleClose}
-          aria-label="Close modal"
-          className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[#71717a] hover:text-white bg-white/[0.05] hover:bg-white/[0.12] transition-all duration-150 border border-white/[0.08] cursor-pointer"
+      />
+      {surface && createPortal(
+        <div className="backdrop"
+          onKeyDown={event => { if (event.key === 'Escape') handleClose(); }}
+          onClick={event => {
+            event.stopPropagation();
+            if (event.currentTarget === event.target) handleClose();
+          }}
         >
-          <span className="material-symbols-outlined text-[18px]">close</span>
-        </button>
-
-        {/* Triple Brand Icon Badges */}
-        <div className="flex items-center justify-center gap-2.5 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-[#5865F2]/15 border border-[#5865F2]/30 text-[#5865F2] flex items-center justify-center shadow-[0_2px_12px_rgba(88,101,242,0.25)]">
-            <DiscordIcon size={20} />
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-[#FF4500]/15 border border-[#FF4500]/30 text-[#FF4500] flex items-center justify-center shadow-[0_2px_12px_rgba(255,69,0,0.25)]">
-            <RedditIcon size={20} />
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-[#229ED9]/15 border border-[#229ED9]/30 text-[#229ED9] flex items-center justify-center shadow-[0_2px_12px_rgba(34,158,217,0.25)]">
-            <TelegramIcon size={20} />
-          </div>
-        </div>
-
-        {/* Headline */}
-        <h3
-          id="community-modal-title"
-          className="font-headline text-[21px] sm:text-[23px] font-extrabold text-white mb-2 tracking-tight"
-        >
-          Join Our Community
-        </h3>
-
-        {/* Description */}
-        <p className="text-[13px] text-[#9ca3af] leading-relaxed mb-5 max-w-xs mx-auto">
-          Get real-time updates, request websites, and chat with members across our platforms.
-        </p>
-
-        {/* Single Matte Community Card (Discord, Telegram, Reddit) */}
-        <div className="w-full rounded-2xl bg-[#111118]/80 border border-white/[0.08] divide-y divide-white/[0.05] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] mb-4 text-left">
-          {/* Discord */}
-          <a
-            href={socialLinks.discord}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleClose}
-            className="flex items-center justify-between px-3.5 py-2.5 hover:bg-[#5865F2]/10 transition-colors duration-150 group cursor-pointer"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#5865F2]/15 flex items-center justify-center shrink-0 text-[#5865F2] group-hover:bg-[#5865F2] group-hover:text-white transition-colors">
-                <DiscordIcon size={18} />
-              </div>
-              <div>
-                <div className="text-[13.5px] font-bold text-[#e2e2ec] group-hover:text-[#5865F2] transition-colors">
-                  Discord Server
-                </div>
-                <div className="text-[11px] text-[#71717a]">Chat, requests & updates</div>
-              </div>
-            </div>
-            <span className="text-[#5865F2] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-xs font-bold">
-              ↗
-            </span>
-          </a>
-
-          {/* Telegram */}
-          <a
-            href={socialLinks.telegram}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleClose}
-            className="flex items-center justify-between px-3.5 py-2.5 hover:bg-[#229ED9]/10 transition-colors duration-150 group cursor-pointer"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#229ED9]/15 flex items-center justify-center shrink-0 text-[#229ED9] group-hover:bg-[#229ED9] group-hover:text-white transition-colors">
-                <TelegramIcon size={18} />
-              </div>
-              <div>
-                <div className="text-[13.5px] font-bold text-[#e2e2ec] group-hover:text-[#229ED9] transition-colors">
-                  Telegram Channel
-                </div>
-                <div className="text-[11px] text-[#71717a]">Fast domain notifications</div>
-              </div>
-            </div>
-            <span className="text-[#229ED9] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-xs font-bold">
-              ↗
-            </span>
-          </a>
-
-          {/* Reddit */}
-          <a
-            href={socialLinks.reddit}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleClose}
-            className="flex items-center justify-between px-3.5 py-2.5 hover:bg-[#FF4500]/10 transition-colors duration-150 group cursor-pointer"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#FF4500]/15 flex items-center justify-center shrink-0 text-[#FF4500] group-hover:bg-[#FF4500] group-hover:text-white transition-colors">
-                <RedditIcon size={18} />
-              </div>
-              <div>
-                <div className="text-[13.5px] font-bold text-[#e2e2ec] group-hover:text-[#FF4500] transition-colors">
-                  Reddit Community
-                </div>
-                <div className="text-[11px] text-[#71717a]">Discussions & feedback</div>
-              </div>
-            </div>
-            <span className="text-[#FF4500] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-xs font-bold">
-              ↗
-            </span>
-          </a>
-
-          {/* Discord Help Desk */}
-          <a
-            href={socialLinks.discordHelp || DEFAULT_DISCORD_HELP}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleClose}
-            className="flex items-center justify-between px-3.5 py-2.5 hover:bg-emerald-500/10 transition-colors duration-150 group cursor-pointer bg-white/[0.02]"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-black transition-colors">
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
-                </svg>
-              </div>
-              <div>
-                <div className="text-[13.5px] font-bold text-[#e2e2ec] group-hover:text-emerald-400 transition-colors">
-                  Discord Help Desk (Direct DM)
-                </div>
-                <div className="text-[11px] text-[#71717a]">1-on-1 support for payments & verification</div>
-              </div>
-            </div>
-            <span className="text-emerald-400 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-xs font-bold">
-              ↗
-            </span>
-          </a>
-        </div>
-
-        {/* Skip / Dismiss Button */}
-        <button
-          onClick={handleClose}
-          className="text-[12px] font-medium text-[#71717a] hover:text-[#d4d4d8] transition-colors cursor-pointer py-1"
-        >
-          Maybe later
-        </button>
-      </div>
-    </div>
+          <section aria-labelledby="community-title">
+            <header>
+              <h2 id="community-title">Join Our Community</h2>
+              <button type="button" aria-label="Close modal" onClick={handleClose}>&times;</button>
+            </header>
+            <p>Get updates, request websites and chat with other members.</p>
+            <nav aria-label="Community links">
+              {links.map(link => (
+                <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer"
+                  onClick={() => {
+                    // Let the browser follow the link before removing its document.
+                    window.setTimeout(handleClose, 0);
+                  }}
+                >
+                  <span aria-hidden="true" style={{ color: link.color }}>{link.icon}</span>
+                  <div>{link.name}<small>{link.detail}</small></div>
+                  <b aria-hidden="true">&#8599;</b>
+                </a>
+              ))}
+            </nav>
+            <button className="later" type="button" onClick={handleClose}>Maybe later</button>
+          </section>
+        </div>, surface)}
+    </dialog>
   );
 }
+
+// Static markup only. Configured URLs and labels are rendered by React above.
+const communityDocument = `<!doctype html><html lang="en" id="community"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.35 system-ui,sans-serif;color:#f5f6ff}
+.backdrop{height:100vh;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;overscroll-behavior:contain;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+section{width:min(100%,396px);max-height:100%;overflow:auto;overscroll-behavior:contain;
+  padding:12px 16px;border:1px solid #ffffff26;border-radius:22px;background:#11131df5;box-shadow:0 18px 60px #0005}
+header,a{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;position:sticky;top:-12px;background:#12141e}
+h2{font-size:clamp(17px,5vw,21px);margin:0;letter-spacing:-.5px}
+p{font-size:14px;margin:6px 0 16px;color:#bdc3d6}
+button,a{color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:none;background:#ffffff0c;font:inherit;min-height:44px;border-radius:12px}
+header button{flex:none;width:44px;font-size:26px}
+nav{border-radius:14px;background:#ffffff06;border:1px solid #ffffff12}
+a{padding:10px;text-decoration:none;font-weight:650;font-size:14px}
+a+a{border-top:1px solid #ffffff12}
+span{display:grid;place-items:center;flex:none;background:#ffffff0a;border-radius:10px;width:34px;height:34px;font-size:20px}
+small{display:block;color:#b5bcd0;font-size:12px;font-weight:400;margin-top:2px}
+b{margin-left:auto;color:#bcc6de;font-size:17px}
+.later{width:100%;margin-top:12px;font-weight:600}
+:is(button,a):hover{background:#ffffff10}
+:focus-visible{outline:2px solid #b6bcff;outline-offset:-2px}
+@media(max-height:440px) and (min-width:560px){
+  section{width:min(100%,680px)}nav{display:grid;grid-template-columns:1fr 1fr}
+  p{display:none}header{margin-bottom:8px}a+a{border:0}
+}
+</style></head><body></body></html>`;
 
 function DiscordIcon({ size = 20 }: { size?: number }) {
   return (

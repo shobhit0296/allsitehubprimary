@@ -12,7 +12,6 @@ interface CategorySectionProps {
   bookmarks: Set<string>;
   onToggleBookmark: (id: string) => void;
   showAdCard?: boolean;
-  rightSlot?: React.ReactNode;
   index?: number;
 }
 
@@ -21,7 +20,6 @@ const CategorySection = React.memo(function CategorySection({
   sites,
   bookmarks,
   onToggleBookmark,
-  rightSlot,
   index = 0,
 }: CategorySectionProps) {
   if (sites.length === 0) return null;
@@ -63,13 +61,6 @@ const CategorySection = React.memo(function CategorySection({
             </span>
           </div>
         </div>
-
-        {/* ── Optional Right Slot (Compact Search aligned to far right) ── */}
-        {rightSlot && (
-          <div className="shrink-0 w-full sm:w-auto sm:ml-auto flex items-center justify-end">
-            {rightSlot}
-          </div>
-        )}
       </div>
 
       {/* ── Sites Grid: 1 xs / 2 sm / 3 tablet / 4 md / 5 lg / 6 xl ── */}

@@ -240,7 +240,7 @@ export default function DmcaPage() {
                   <span className="w-5 h-5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-[10px] font-mono font-bold text-white shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                     <strong className="text-xs sm:text-[13px] font-headline font-bold text-zinc-100 block">
                       {req.title}
                     </strong>

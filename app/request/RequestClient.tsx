@@ -378,7 +378,7 @@ export default function RequestClient() {
                 </span>
               </div>
 
-              <form onSubmit={handleSubmit} className="flex flex-col gap-5.5">
+              <form onSubmit={handleSubmit} className="request-form flex flex-col gap-5.5">
                 {/* Honeypot Bot Trap */}
                 <input
                   type="text"
