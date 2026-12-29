@@ -18,6 +18,7 @@ export default function TopSupportBanner({ initialEnabled }: { initialEnabled?: 
       prefetch={false}
       data-no-ad="true"
       className="nav-support-btn"
+      aria-label="Support AllSiteHub"
       title="Support AllSiteHub Community"
     >
       <span className="text-[12px] sm:text-[13px] leading-none select-none" aria-hidden="true">

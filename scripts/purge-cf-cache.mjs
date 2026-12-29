@@ -60,6 +60,23 @@ const targetFiles = [
   'https://www.allsitehub.site/sitemap.xml',
 ];
 
+if (process.argv.includes('--pages')) {
+  const origin = 'https://www.allsitehub.site';
+  const pages = new Set(targetFiles.filter(url => url.startsWith(origin + '/') &&
+    !url.includes('/api/') && !url.slice(origin.length).includes('.')));
+  const response = await fetch(origin + '/sitemap.xml', { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Sitemap unavailable: ${response.status}`);
+  for (const [, loc] of (await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const url = new URL(loc);
+    if (['allsitehub.site', 'www.allsitehub.site'].includes(url.hostname) &&
+        !url.pathname.startsWith('/api/') && !url.pathname.includes('.')) {
+      pages.add(origin + url.pathname);
+    }
+  }
+  targetFiles.splice(0, targetFiles.length, ...pages);
+  console.log('Refreshing public pages:', pages.size);
+}
+
 async function runPurge() {
   if (purgeAll) {
     const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
@@ -102,6 +119,6 @@ if (data.success) {
       fetch('https://www.allsitehub.site/api/settings').then(r => r.text()).catch(() => {}),
       fetch('https://www.allsitehub.site/sitemap.xml').then(r => r.text()).catch(() => {}),
     ]);
-    console.log('✅ Cloudflare Edge cache pre-warmed! Next visitor gets instant 0ms Cache HIT.');
+    console.log('Cloudflare cache warm-up requests completed.');
   } catch {}
 }

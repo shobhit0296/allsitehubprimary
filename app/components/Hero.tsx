@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useSyncExternalStore } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import type { SocialLinks } from '@/lib/siteConfig';
 import { DEFAULT_SOCIAL_LINKS } from '@/lib/siteConfig';
@@ -18,45 +18,12 @@ interface HeroProps {
   homepageConfig?: HomepageConfig;
 }
 
-const subscribeDesktopFloat = (callback: () => void) => {
-  if (typeof window === 'undefined') return () => {};
-  const mqlPointer = window.matchMedia?.('(pointer: coarse)');
-  const mqlMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  window.addEventListener('resize', callback, { passive: true });
-  mqlPointer?.addEventListener?.('change', callback);
-  mqlMotion?.addEventListener?.('change', callback);
-  return () => {
-    window.removeEventListener('resize', callback);
-    mqlPointer?.removeEventListener?.('change', callback);
-    mqlMotion?.removeEventListener?.('change', callback);
-  };
-};
-
-const getDesktopFloatSnapshot = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.innerWidth >= 768 &&
-    !window.matchMedia?.('(pointer: coarse)').matches &&
-    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  );
-};
-
-const getDesktopFloatServerSnapshot = (): boolean => false;
-
 const Hero = React.memo(function Hero({
   totalSites,
   totalUsers = 1400000,
   socialLinks = DEFAULT_SOCIAL_LINKS,
   homepageConfig,
 }: HeroProps) {
-  // Enable continuous floating card animations only on non-coarse desktop viewports
-  // to avoid 5 simultaneous backdrop-filter compositor animations on mobile.
-  const enableFloat = useSyncExternalStore(
-    subscribeDesktopFloat,
-    getDesktopFloatSnapshot,
-    getDesktopFloatServerSnapshot,
-  );
-
   return (
     <section className="relative overflow-hidden w-full">
       {/* Background decor */}
@@ -68,21 +35,21 @@ const Hero = React.memo(function Hero({
         }}
       >
         <div
-          className="absolute -top-[25%] -left-[12%] w-[85%] sm:w-[80%] h-[75%] blur-none sm:blur-[140px] rounded-full transition-colors duration-500"
-          style={{ background: 'radial-gradient(circle, var(--primary) 0%, transparent 75%)', opacity: 0.14 }}
+          className="absolute -top-[25%] -left-[12%] w-[85%] sm:w-[80%] h-[75%] transition-colors duration-500"
+          style={{ background: 'radial-gradient(ellipse closest-side, var(--primary) 0%, transparent 100%)', opacity: 0.14 }}
         />
         <div
-          className="absolute top-[20%] -right-[12%] w-[80%] sm:w-[75%] h-[65%] blur-none sm:blur-[140px] rounded-full transition-colors duration-500"
-          style={{ background: 'radial-gradient(circle, var(--secondary) 0%, transparent 75%)', opacity: 0.12 }}
+          className="absolute top-[20%] -right-[12%] w-[80%] sm:w-[75%] h-[65%] transition-colors duration-500"
+          style={{ background: 'radial-gradient(ellipse closest-side, var(--secondary) 0%, transparent 100%)', opacity: 0.12 }}
         />
         <div
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[95%] sm:w-[90%] h-[40%] blur-none sm:blur-[130px] rounded-full transition-colors duration-500"
-          style={{ background: 'radial-gradient(circle, var(--glow) 0%, transparent 75%)', opacity: 0.10 }}
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[95%] sm:w-[90%] h-[40%] transition-colors duration-500"
+          style={{ background: 'radial-gradient(ellipse closest-side, var(--glow) 0%, transparent 100%)', opacity: 0.10 }}
         />
         <div className="absolute inset-0 bg-grid-lux opacity-[0.12] sm:opacity-[0.15]" />
       </div>
 
-      <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-14 items-center page-offset pb-8 sm:pb-12 lg:pb-16">
+      <div className="directory-hero relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-14 items-center page-offset pb-8 sm:pb-12 lg:pb-16">
         {/* Left — headline */}
         <div className="w-full min-w-0">
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full glass-lux mb-4 sm:mb-6 border border-white/10 max-w-full">
@@ -180,11 +147,11 @@ const Hero = React.memo(function Hero({
 
         {/* Right — floating stat cards */}
         {homepageConfig?.showHeroStats !== false && (
-        <div className="relative w-full max-w-[400px] sm:max-w-[560px] md:max-w-2xl lg:max-w-none mx-auto mt-1 lg:mt-0">
+        <div className="hero-metrics relative w-full max-w-[400px] sm:max-w-[560px] md:max-w-2xl lg:max-w-none mx-auto mt-1 lg:mt-0">
           <div className="relative flex items-center justify-center p-0.5 sm:p-1">
-            <div className={`grid grid-cols-2 auto-rows-fr items-stretch gap-2.5 sm:gap-3.5 w-full max-w-[344px] sm:max-w-[388px] lg:max-w-[408px]${enableFloat ? ' animate-float-lux' : ''}`}>
+            <div className="hero-tiles grid grid-cols-2 auto-rows-fr items-stretch gap-2.5 sm:gap-3.5 w-full max-w-[344px] sm:max-w-[388px] lg:max-w-[408px]">
               {/* Card 1 — Total Sites */}
-              <div className={`glass-lux aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-white/15 card-hover-lux${enableFloat ? ' float-card-1' : ''} flex flex-col justify-between min-w-0`}>
+              <div className="hero-tile hero-tile--index">
                 <div className="flex items-center justify-between gap-1.5 mb-2">
                   <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-blue-400 text-[18px] sm:text-[20px] w-[20px] h-[20px] leading-[20px] text-center overflow-hidden select-none">trending_up</span>
@@ -210,10 +177,8 @@ const Hero = React.memo(function Hero({
                 rel="noopener noreferrer"
                 data-no-ad="true"
                 aria-label="Visit MoviesNet - Search Any Movie & Stream Directly"
-                className={`glass-lux-bright aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-amber-500/35 translate-y-2 lg:translate-y-3 card-hover-lux${enableFloat ? ' float-card-2' : ''} flex flex-col justify-between group cursor-pointer relative overflow-hidden transition-all duration-300 hover:border-amber-400/75 hover:shadow-[0_10px_36px_rgba(232,184,109,0.28)] select-none min-w-0`}
+                className="hero-tile hero-tile--movies group"
               >
-                {/* Ambient gold glow */}
-                <div className="hidden sm:block absolute -top-8 -right-8 w-24 h-24 rounded-full bg-amber-400/20 blur-xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
                 <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
 
                 <div className="relative z-10 flex items-center justify-between gap-1.5 mb-2">
@@ -255,10 +220,8 @@ const Hero = React.memo(function Hero({
                 rel="noopener noreferrer"
                 data-no-ad="true"
                 aria-label="Visit FreeWebStuff - Curated 20,000+ Free Tools & Software"
-                className={`glass-lux-bright aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-cyan-500/35 -translate-y-1 card-hover-lux${enableFloat ? ' float-card-3' : ''} flex flex-col justify-between group cursor-pointer relative overflow-hidden transition-all duration-300 hover:border-cyan-400/75 hover:shadow-[0_10px_36px_rgba(56,189,248,0.28)] select-none min-w-0`}
+                className="hero-tile hero-tile--tools group"
               >
-                {/* Ambient cyan glow */}
-                <div className="hidden sm:block absolute -top-8 -right-8 w-24 h-24 rounded-full bg-cyan-400/20 blur-xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
                 <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
 
                 <div className="relative z-10 flex items-center justify-between gap-1.5 mb-2">
@@ -322,7 +285,7 @@ const Hero = React.memo(function Hero({
               </a>
 
               {/* Card 4 — Active Users Till Now */}
-              <div className={`glass-lux aspect-square w-full p-3 sm:p-3.5 lg:p-4 rounded-2xl sm:rounded-3xl border border-white/15 translate-y-1 lg:translate-y-2 card-hover-lux${enableFloat ? ' float-card-4' : ''} flex flex-col justify-between min-w-0`}>
+              <div className="hero-tile hero-tile--users">
                 <div className="flex items-center justify-between gap-1.5 mb-2">
                   <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-emerald-400 text-[18px] sm:text-[20px] w-[20px] h-[20px] leading-[20px] text-center overflow-hidden select-none">groups</span>

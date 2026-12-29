@@ -104,7 +104,7 @@ export default async function CategoryPage({ params }: Props) {
       <JsonLd schema={collectionPageLd} />
 
       {/* ── Hero Header ──────────────────────────────── */}
-      <section className="relative overflow-hidden text-center px-4 pt-12 pb-10 sm:pt-16 sm:pb-14">
+      <section className="relative overflow-hidden text-center px-4 pt-6 pb-5 sm:pt-9 sm:pb-8 lg:pt-16 lg:pb-14">
         {/* Background glows */}
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
           <div className="absolute -top-[30%] left-1/2 -translate-x-1/2 w-[80%] h-[70%] bg-blue-500/8 blur-[140px] rounded-full" />
@@ -133,7 +133,7 @@ export default async function CategoryPage({ params }: Props) {
             </div>
           </div>
 
-          <h1 className="font-headline text-3xl sm:text-5xl font-extrabold mb-4 tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-headline text-[clamp(1.75rem,5vw,3rem)] leading-tight break-words font-extrabold mb-4 tracking-tight text-[var(--text-primary)]">
             Best <span className="gradient-text">{cat.name}</span> Websites
           </h1>
           <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-6">

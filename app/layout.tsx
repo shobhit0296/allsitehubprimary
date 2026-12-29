@@ -418,11 +418,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             />
           </div>
         </PublicConfigProvider>
-        <div className="cards-sheen-overlay" aria-hidden="true">
-          <div className="orb-track">
-            <div className="cards-sheen-circle" />
-          </div>
-        </div>
 
         {/* Google Analytics GA4 — production only */}
         {process.env.NODE_ENV === 'production' && (

@@ -8,7 +8,6 @@ interface SiteCardProps {
   isBookmarked?: boolean;
   onToggleBookmark?: (id: string) => void;
   priority?: boolean;
-  onVisit?: () => void;
 }
 
 const TAG_MAP: Record<string, { label: string; color: string; border: string }> = {
@@ -398,12 +397,18 @@ function resolveInitialLogo(domain: string, faviconUrl?: string): string {
   return `/logos/${stem}.png`;
 }
 
+function followPointer(event: React.PointerEvent<HTMLAnchorElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty('--spot', `${event.clientX - rect.left}px ${event.clientY - rect.top}px`);
+}
+
 const SiteCard = React.memo(function SiteCard({
   site,
   isBookmarked = false,
   onToggleBookmark,
   priority = false,
-  onVisit,
 }: SiteCardProps) {
   const tagKeys: string[] = [];
   if (site.tags?.length) {
@@ -428,7 +433,7 @@ const SiteCard = React.memo(function SiteCard({
     .split('/')[0];
 
   const brand = getSiteBrand(domain, site.name);
-  const isLong = brand.displayName.length > 11;
+  const isLong = brand.displayName.length > 9;
   const isVeryLong = brand.displayName.length > 15;
   const nameClass = `sc-name${isVeryLong ? ' sc-name--xlong' : isLong ? ' sc-name--long' : ''}`;
 
@@ -531,7 +536,6 @@ const SiteCard = React.memo(function SiteCard({
   return (
     <a
       href={site.url}
-      onClick={onVisit}
       target="_blank"
       rel="noopener noreferrer"
       data-no-ad={
@@ -544,6 +548,8 @@ const SiteCard = React.memo(function SiteCard({
       }
       aria-label={`Visit ${brand.displayName}`}
       className="sc-card"
+      onPointerEnter={followPointer}
+      onPointerMove={followPointer}
       style={{
         ['--brand-accent' as string]: brand.color,
       }}
@@ -688,29 +694,6 @@ const SiteCard = React.memo(function SiteCard({
             {brand.displayName}
           </span>
         )}
-      </div>
-
-      {/* ── Row 3: Domain URL (Clean and minimal) ── */}
-      <div className="sc-domain">
-        <div className="sc-domain-left">
-          <svg
-            width="10.5"
-            height="10.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="shrink-0 opacity-55"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
-          <span className="truncate">{domain}</span>
-        </div>
       </div>
     </a>
   );

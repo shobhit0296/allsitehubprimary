@@ -111,9 +111,10 @@ async function main() {
     throw new Error('Vercel deployment failed');
   }
 
-  // 4. Purge Cloudflare Edge Cache globally on code deploy so new logos/assets go live immediately
+  // UI releases can keep immutable chunks, images and API responses warm.
   try {
-    run('node scripts/purge-cf-cache.mjs --all', '4/5 Purging Cloudflare Edge Cache');
+    const scope = process.env.DEPLOY_CACHE_SCOPE === 'pages' ? '--pages' : '--all';
+    run(`node scripts/purge-cf-cache.mjs ${scope}`, '4/5 Refreshing Cloudflare Edge Cache');
   } catch (cfErr) {
     console.warn('⚠️ Cloudflare cache purge warning:', cfErr.message);
   }

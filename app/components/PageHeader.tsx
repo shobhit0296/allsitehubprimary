@@ -41,7 +41,7 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
-      <div className="nav-inner">
+      <div className="nav-inner nav-inner--page">
         {/* ── Logo ── hard refresh on click / touch */}
         <Link
           href="/"
@@ -69,7 +69,7 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
 
         <span className="nav-divider hidden md:block" aria-hidden="true" />
 
-        <nav className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
+        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
           {NAV_LINKS.map(([label, href]) => {
             const isActive = label === active;
             return (
@@ -132,7 +132,7 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
           <Link
             href="/"
             prefetch={false}
-            className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] border border-white/12 bg-white/[0.05] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:text-[var(--text-primary)] hover:border-white/22 hover:bg-white/[0.08] transition-all duration-300"
+            className="hidden min-[1400px]:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-[var(--text-secondary)] border border-white/12 bg-white/[0.05] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:text-[var(--text-primary)] hover:border-white/22 hover:bg-white/[0.08] transition-all duration-300"
           >
             Browse sites
           </Link>

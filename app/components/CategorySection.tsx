@@ -4,7 +4,7 @@ import { slugify } from '@/lib/siteConfig';
 import { CATEGORIES } from '@/lib/data';
 import type { Site, Category } from '@/lib/data';
 import { categoryAccent } from '@/lib/theme';
-import DirectoryCard from './DirectoryCard';
+import SiteCard from './SiteCard';
 import CategoryIcon from './CategoryIcon';
 interface CategorySectionProps {
   category: Category;
@@ -75,7 +75,7 @@ const CategorySection = React.memo(function CategorySection({
       {/* ── Sites Grid: 1 xs / 2 sm / 3 tablet / 4 md / 5 lg / 6 xl ── */}
       <div className="sites-grid">
         {sites.map((site, siteIdx) => (
-          <DirectoryCard
+          <SiteCard
             key={`${site.id}-${site.category || ''}`}
             site={site}
             isBookmarked={bookmarks.has(site.id)}

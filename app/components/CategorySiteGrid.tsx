@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { Site } from '@/lib/data';
-import DirectoryCard from './DirectoryCard';
+import SiteCard from './SiteCard';
 import { useFavorites } from '@/lib/useFavorites';
 
 interface Props {
@@ -26,7 +26,7 @@ export default function CategorySiteGrid({ sites }: Props) {
   return (
     <div className="sites-grid">
       {sites.map((site, index) => (
-        <DirectoryCard
+        <SiteCard
           key={`${site.id}-${site.category || ''}`}
           site={site}
           isBookmarked={bookmarks.has(site.id)}

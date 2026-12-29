@@ -66,7 +66,7 @@ const DirectorySearchInput = React.memo(function DirectorySearchInput({
   showCountAndShortcut?: boolean;
 }) {
   return (
-    <div className="relative group flex items-center bg-transparent h-[36px] px-1 transition-all duration-200 w-full sm:w-[220px] md:w-[250px] lg:w-[280px]">
+    <div className="directory-search relative group flex items-center bg-transparent h-[36px] px-1 transition-all duration-200 w-full sm:w-[220px] md:w-[250px] lg:w-[280px]">
       {/* Luminous Bottom Underline (Highlights on hover & focus with zero box) */}
       <span className="absolute bottom-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-40 group-hover:opacity-90 group-focus-within:!opacity-100 group-focus-within:!h-[2px] group-focus-within:shadow-[0_0_12px_rgba(34,211,238,0.85)] transition-all duration-200 pointer-events-none" />
 
@@ -78,6 +78,7 @@ const DirectorySearchInput = React.memo(function DirectorySearchInput({
       </div>
       <input
         id="directory-search-input"
+        aria-label="Search websites"
         type="search"
         value={search}
         onChange={e => onSearchChange(e.target.value)}
@@ -665,7 +666,7 @@ export default function AllsitehubApp({ sites, categories: initialCategories, so
           {/* Mobile only (< lg): sticky horizontal category scroll */}
           <div
             ref={mobileCatContainerRef}
-            className="flex lg:hidden sticky z-30 bg-[#07080c]/75 backdrop-blur-md py-2 sm:py-2.5 -mx-3 sm:-mx-5 px-3 sm:px-5 no-scrollbar gap-1.5 sm:gap-2 overflow-x-auto mb-5 sm:mb-7 overscroll-x-contain touch-pan-x transition-all duration-200"
+            className="directory-chips flex lg:hidden sticky z-30 bg-[#07080c]/75 backdrop-blur-md py-2 sm:py-2.5 -mx-3 sm:-mx-5 px-3 sm:px-5 no-scrollbar gap-1.5 sm:gap-2 overflow-x-auto mb-5 sm:mb-7 overscroll-x-contain touch-auto transition-all duration-200"
             style={{
               WebkitOverflowScrolling: 'touch',
               position: 'sticky',
@@ -799,7 +800,7 @@ export default function AllsitehubApp({ sites, categories: initialCategories, so
                   sites={getSitesForCategory(cat.name)}
                   bookmarks={bookmarks}
                   onToggleBookmark={toggleBookmark}
-                  rightSlot={(cat.name === 'Movies & Shows' || idx === 0) ? firstCategoryRightSlot : undefined}
+                  rightSlot={idx === 0 ? firstCategoryRightSlot : undefined}
                 />
                 {idx === 0 && (
                   <>
