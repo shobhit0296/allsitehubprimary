@@ -1,3 +1,4 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -58,28 +59,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!site) return { title: 'Site Not Found' };
 
   const isIndexable = shouldIndexWebsitePage(site);
-  const title = `${site.name} — Details, Features & Alternatives`;
+  const title = `${site.name} — Features & Alternatives | AllSiteHub`;
   const description = getSiteOverview(site);
   const canonicalUrl = `${siteConfig.url}/site/${id}`;
 
   return {
-    title,
-    description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      type: 'website',
-      siteName: siteConfig.name,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
+    ...directoryMetadata(canonicalUrl, title, description),
     robots: isIndexable
       ? { index: true, follow: true }
       : { index: false, follow: true },
@@ -113,6 +98,7 @@ export default async function SiteDetailPage({ params }: Props) {
     url: `${siteConfig.url}/site/${id}`,
     description: site.description || `${site.name} in ${site.category}`,
     isPartOf: {
+      '@id': siteConfig.url + '/#website',
       '@type': 'WebSite',
       name: siteConfig.name,
       url: siteConfig.url,

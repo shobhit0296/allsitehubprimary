@@ -1,3 +1,4 @@
+import { searchIdentity } from '@/lib/searchIdentity';
 import type { Metadata, Viewport } from 'next';
 import { Inter, Outfit, Plus_Jakarta_Sans, Sora, Space_Grotesk } from 'next/font/google';
 import Script from 'next/script';
@@ -54,49 +55,16 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const db = await getCachedDB().catch(() => null);
   const s = db?.settings;
-  const siteName = s?.siteName?.trim() || siteConfig.name;
-  const title = s?.homepageTitle?.trim() || s?.seoTitle?.trim() || siteConfig.title;
-  const description = s?.homepageDescription?.trim() || s?.seoDescription?.trim() || siteConfig.description;
+  const { name: siteName, title, description } = searchIdentity(s);
   const faviconUrl = s?.faviconUrl?.trim() || '/favicon.ico?v=20261020';
 
   return {
     metadataBase: new URL(siteConfig.url),
-    title: {
-      default: title,
-      template: `%s | ${siteName}`,
-    },
+    title,
     description,
-    keywords: [
-      'allsitehub',
-      'allsite',
-      'all site',
-      'all site hub',
-      'allsite hub',
-      'allsitehub.site',
-      'www.allsitehub.site',
-      'allsitehub site',
-      'allsite site',
-      'allsitehub search',
-      'allsite search',
-      'AllSiteHub',
-      'Allsitehub',
-      'AllSite Hub',
-      'All Site Hub',
-      'Allsite',
-      'AllSite',
-      'website directory',
-      'discover websites',
-      'website search',
-      'search websites',
-      'website finder',
-      'streaming sites',
-      'anime streaming',
-      'movies online',
-      'live TV',
-      'sports streaming',
-      'useful websites',
-      'web tools',
-    ],
+    verification: process.env.GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+      : undefined,
     authors: [{ name: `${siteName} Editorial Team`, url: siteConfig.url }],
     creator: siteName,
     publisher: siteName,
@@ -112,7 +80,6 @@ export async function generateMetadata(): Promise<Metadata> {
       icon: [
         { url: faviconUrl, sizes: 'any' },
         { url: '/icon.svg?v=20261020', type: 'image/svg+xml' },
-        { url: '/icon.png?v=20261020', sizes: '192x192', type: 'image/png' },
         { url: '/icon.png?v=20261020', sizes: '512x512', type: 'image/png' },
       ],
       shortcut: faviconUrl,
@@ -131,14 +98,14 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: siteConfig.ogImage,
-          width: 1200,
-          height: 630,
+          width: 512,
+          height: 512,
           alt: title,
         },
       ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: 'summary',
       title,
       description,
       images: [siteConfig.ogImage],
@@ -156,107 +123,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
-
-const jsonLdWebsite = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: siteConfig.name,
-  alternateName: [
-    'allsitehub',
-    'allsite',
-    'all site',
-    'all site hub',
-    'allsite hub',
-    'allsitehub.site',
-    'www.allsitehub.site',
-    'AllSiteHub',
-    'Allsitehub',
-    'Allsite',
-    'AllSite',
-    'All Site',
-    'All Site Hub',
-    'AllSite Hub',
-    'AllSiteHub Search',
-    'AllSite Directory',
-  ],
-  url: siteConfig.url,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: `${siteConfig.url}/?q={search_term_string}`,
-    },
-    'query-input': 'required name=search_term_string',
-  },
-};
-
-const jsonLdSiteNavigation = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  name: 'AllSiteHub Top Categories & Directory Sections',
-  itemListElement: [
-    {
-      '@type': 'SiteNavigationElement',
-      position: 1,
-      name: 'Movies & TV Shows',
-      description: 'Stream movies and TV series across verified platforms.',
-      url: `${siteConfig.url}/category/movies-and-shows`,
-    },
-    {
-      '@type': 'SiteNavigationElement',
-      position: 2,
-      name: 'Anime',
-      description: 'Watch anime online and discover top streaming platforms.',
-      url: `${siteConfig.url}/category/anime`,
-    },
-    {
-      '@type': 'SiteNavigationElement',
-      position: 3,
-      name: 'Live TV & Sports',
-      description: 'Stream live sports, football, cricket, and global TV channels.',
-      url: `${siteConfig.url}/category/live-tv-and-sports`,
-    },
-    {
-      '@type': 'SiteNavigationElement',
-      position: 4,
-      name: 'Manga',
-      description: 'Read manga and comics online.',
-      url: `${siteConfig.url}/category/manga`,
-    },
-    {
-      '@type': 'SiteNavigationElement',
-      position: 5,
-      name: 'Collections',
-      description: 'Curated lists of top AI, developer, and productivity tools.',
-      url: `${siteConfig.url}/collections`,
-    },
-  ],
-};
-
-const jsonLdOrganization = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: siteConfig.name,
-  alternateName: ['allsitehub', 'allsitehub.site', 'www.allsitehub.site', 'AllSiteHub', 'Allsitehub', 'Allsite', 'All Site Hub', 'AllSite Hub'],
-  url: siteConfig.url,
-  logo: `${siteConfig.url}/icon.png`,
-  description: siteConfig.description,
-  founder: {
-    '@type': 'Person',
-    name: siteConfig.founder.name,
-    jobTitle: siteConfig.founder.role,
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    email: siteConfig.contact.email,
-    contactType: 'customer support',
-  },
-  sameAs: [
-    siteConfig.social.discord,
-    siteConfig.social.telegram,
-    siteConfig.social.reddit,
-  ],
-};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [db, adsConfig] = await Promise.all([getCachedDB(), getCachedAdsConfig()]);
@@ -289,13 +155,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://sads.adsboosters.xyz" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://scripts.cleverwebserver.com" />
         <link rel="preconnect" href="https://scripts.cleverwebserver.com" crossOrigin="anonymous" />
-        {/* Explicit Android & Mobile Device Icons with cache-buster */}
-        <link rel="icon" type="image/svg+xml" href="/icon.svg?v=20261020" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon.png?v=20261020" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=20261020" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261020" />
-        <link rel="shortcut icon" href="/favicon.ico?v=20261020" />
-        <link rel="manifest" href="/manifest.webmanifest?v=20261020" />
         <script
           id="theme-init"
           dangerouslySetInnerHTML={{
@@ -356,24 +215,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{
             __html: `(function(){try{if(document.getElementById('material-symbols-css'))return;var l=document.createElement('link');l.id='material-symbols-css';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add_link,arrow_upward,chat_bubble,close,credit_card,error,explore_off,featured_seasonal_and_gifts,groups,lock,mail,open_in_new,receipt_long,search_off,settings,trending_up&display=swap';var h=document.head||document.documentElement;h.insertBefore(l,h.firstChild);}catch(e){}})();`,
           }}
-        />
-        <Script
-          id="ld-website"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebsite) }}
-        />
-        <Script
-          id="ld-navigation"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSiteNavigation) }}
-        />
-        <Script
-          id="ld-organization"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
         />
         {/* ========================================================================= */}
         {/* PERMANENT MONETAG MULTITAG (NEVER CHANGE OR REMOVE UNDER ANY CIRCUMSTANCE) */}

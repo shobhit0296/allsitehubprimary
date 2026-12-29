@@ -1,3 +1,5 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
+import JsonLd from '@/app/components/JsonLd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '../components/PageHeader';
@@ -10,27 +12,11 @@ import { siteConfig } from '@/lib/siteConfig';
 export const dynamic = 'force-static';
 export const revalidate = 86400; // 24-hour baseline + on-demand revalidation
 
-export const metadata: Metadata = {
-  title: 'Curated Website Collections & Guides — AllSiteHub',
-  description:
-    'Explore hand-curated website collections on AllSiteHub. Discover the best free movie streaming, top anime hubs, high-speed download portals, sports feeds, and web utilities.',
-  alternates: {
-    canonical: `${siteConfig.url}/collections`,
-  },
-  openGraph: {
-    title: 'Curated Website Collections & Guides — AllSiteHub',
-    description:
-      'Hand-picked, editorial collections of top streaming platforms, gaming portals, APK apps, and useful web tools.',
-    url: `${siteConfig.url}/collections`,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Curated Website Collections & Guides — AllSiteHub',
-    description:
-      'Hand-picked collections of top streaming sites, game repacks, and web utilities in sleek matte black 3D.',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/collections',
+  'Curated Website Collections & Guides — AllSiteHub',
+  'Explore hand-curated website collections on AllSiteHub. Discover the best free movie streaming, top anime hubs, high-speed download portals, sports feeds, and web utilities.',
+);
 
 function getCollectionSitesCount(col: Collection, allSites: Site[]): number {
   if (col.filterType === 'category' && col.category) {
@@ -97,14 +83,8 @@ export default async function CollectionsIndexPage() {
       <div className="noise-overlay" />
       <PageHeader active="Collections" />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionListLd) }}
-      />
+      <JsonLd schema={breadcrumbLd} />
+      <JsonLd schema={collectionListLd} />
 
       {/* ── 3D Matte Hero Section ──────────────────────── */}
       <section className="relative overflow-hidden text-center px-4 pt-16 pb-12 sm:pt-22 sm:pb-18">

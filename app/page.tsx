@@ -1,3 +1,5 @@
+import { searchIdentity } from '@/lib/searchIdentity';
+import JsonLd from './components/JsonLd';
 import { readDB, DEFAULT_SOCIAL_LINKS, DEFAULT_SITE_SETTINGS, DEFAULT_HOMEPAGE_CONFIG } from '@/lib/db';
 import { CATEGORIES, REGIONS, type Category } from '@/lib/data';
 import AllsitehubApp from './components/TBCPLApp';
@@ -20,14 +22,28 @@ export default async function Home() {
     homepage: { ...DEFAULT_HOMEPAGE_CONFIG, ...(db.settings?.homepage || {}) },
   };
 
+  const { website, organization, title, description } = searchIdentity(db.settings, db.socialLinks || DEFAULT_SOCIAL_LINKS);
+  const homepage = {
+    '@type': 'CollectionPage',
+    '@id': website.url + '/#homepage',
+    name: title,
+    description,
+    url: website.url,
+    isPartOf: { '@id': website['@id'] },
+    publisher: { '@id': organization['@id'] },
+  };
+
   return (
-    <AllsitehubApp
-      sites={visibleSites}
-      categories={categories.length > 0 ? categories : CATEGORIES}
-      regions={REGIONS}
-      socialLinks={db.socialLinks || DEFAULT_SOCIAL_LINKS}
-      donationPageEnabled={settings.donationPageEnabled !== false}
-      siteSettings={settings}
-    />
+    <>
+      <JsonLd schema={{ '@context': 'https://schema.org', '@graph': [website, organization, homepage] }} />
+      <AllsitehubApp
+        sites={visibleSites}
+        categories={categories.length > 0 ? categories : CATEGORIES}
+        regions={REGIONS}
+        socialLinks={db.socialLinks || DEFAULT_SOCIAL_LINKS}
+        donationPageEnabled={settings.donationPageEnabled !== false}
+        siteSettings={settings}
+      />
+    </>
   );
 }

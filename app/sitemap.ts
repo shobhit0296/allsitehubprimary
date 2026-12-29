@@ -8,28 +8,26 @@ export const dynamic = 'force-static';
 export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const db = await readDB();
 
   // Static core pages
   const staticPages: MetadataRoute.Sitemap = [
-    { url: siteConfig.url, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${siteConfig.url}/recent`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${siteConfig.url}/collections`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${siteConfig.url}/how-we-review-websites`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteConfig.url}/about`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${siteConfig.url}/support`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteConfig.url}/donate`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${siteConfig.url}/request`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${siteConfig.url}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${siteConfig.url}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${siteConfig.url}/dmca`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: siteConfig.url, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${siteConfig.url}/recent`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${siteConfig.url}/collections`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${siteConfig.url}/how-we-review-websites`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteConfig.url}/about`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${siteConfig.url}/support`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteConfig.url}/benefits`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteConfig.url}/request`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${siteConfig.url}/privacy`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${siteConfig.url}/terms`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${siteConfig.url}/dmca`, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
   // Category Landing Pages
   const categoryPages: MetadataRoute.Sitemap = CATEGORIES.map(c => ({
     url: `${siteConfig.url}/category/${slugify(c.name)}`,
-    lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.8,
   }));
@@ -37,7 +35,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Editorial Collection Pages
   const collectionPages: MetadataRoute.Sitemap = COLLECTIONS.map(c => ({
     url: `${siteConfig.url}/collections/${c.slug}`,
-    lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
@@ -49,11 +46,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const s of indexableSites) {
     const slug = slugify(s.name);
-    if (!seenSiteSlugs.has(slug)) {
+    if (slug && !seenSiteSlugs.has(slug)) {
       seenSiteSlugs.add(slug);
       sitePages.push({
         url: `${siteConfig.url}/site/${slug}`,
-        lastModified: s.addedAt ? new Date(s.addedAt) : now,
         changeFrequency: 'weekly',
         priority: 0.7,
       });

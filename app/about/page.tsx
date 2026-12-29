@@ -1,3 +1,5 @@
+import JsonLd from '@/app/components/JsonLd';
+import { directoryMetadata, searchIdentity } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATEGORIES, REGIONS } from '@/lib/data';
@@ -10,27 +12,11 @@ import { siteConfig } from '@/lib/siteConfig';
 export const dynamic = 'force-static';
 export const revalidate = 86400; // 24-hour baseline + On-Demand Revalidation via writeDB
 
-export const metadata: Metadata = {
-  title: 'About AllSiteHub — Curated Web Directory, Collections & Standards',
-  description:
-    'Learn about AllSiteHub, our curation standards, editorial collections, safety verification pipeline, and mission to deliver a clean web directory.',
-  alternates: {
-    canonical: `${siteConfig.url}/about`,
-  },
-  openGraph: {
-    title: 'About AllSiteHub — Curated Web Directory & Guides',
-    description:
-      'Discover the story, mission, governance, and verification standards behind AllSiteHub.',
-    url: `${siteConfig.url}/about`,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'About AllSiteHub — Web Discovery Directory & Standards',
-    description:
-      'Learn about AllSiteHub, our curation standards, and curated collections.',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/about',
+  'About AllSiteHub — Curated Web Directory, Collections & Standards',
+  'Learn about AllSiteHub, our curation standards, editorial collections, safety verification pipeline, and mission to deliver a clean web directory.',
+);
 
 const VALUES = [
   {
@@ -114,29 +100,7 @@ export default async function AboutPage() {
     url: `${siteConfig.url}/about`,
     description:
       'AllSiteHub is a free, human-curated directory of verified streaming platforms, download archives, gaming hubs, and useful web tools.',
-    mainEntity: {
-      '@type': 'Organization',
-      name: siteConfig.name,
-      alternateName: ['All Site Hub', 'AllSite Hub'],
-      url: siteConfig.url,
-      logo: `${siteConfig.url}/icon.png`,
-      founder: {
-        '@type': 'Person',
-        name: siteConfig.founder.name,
-        jobTitle: siteConfig.founder.role,
-        email: siteConfig.contact.email,
-      },
-      contactPoint: {
-        '@type': 'ContactPoint',
-        email: siteConfig.contact.email,
-        contactType: 'customer support',
-      },
-      sameAs: [
-        siteConfig.social.discord,
-        siteConfig.social.telegram,
-        siteConfig.social.reddit,
-      ],
-    },
+    mainEntity: searchIdentity(db.settings, db.socialLinks || siteConfig.social).organization,
   };
 
   const breadcrumbLd = {
@@ -163,14 +127,8 @@ export default async function AboutPage() {
       <div className="noise-overlay" />
       <PageHeader active="About" />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      <JsonLd schema={aboutPageLd} />
+      <JsonLd schema={breadcrumbLd} />
 
       {/* ── Polished Matte Monochrome Hero ───────────── */}
       <section className="relative overflow-hidden text-center px-4 pt-16 pb-12 sm:pt-24 sm:pb-18">

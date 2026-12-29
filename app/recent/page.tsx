@@ -1,30 +1,21 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { readDB } from '@/lib/db';
-import { siteConfig, slugify } from '@/lib/siteConfig';
+import { slugify } from '@/lib/siteConfig';
 import PageHeader from '../components/PageHeader';
 import PageFooter from '../components/PageFooter';
 import SiteCard from '../components/SiteCard';
 import Breadcrumbs from '../components/Breadcrumbs';
-import JsonLd from '../components/JsonLd';
 import ManagedAdSlot from '../components/ManagedAdSlot';
 
 export const revalidate = 300; // 5-min ISR + On-Demand Revalidation via writeDB
 
-export const metadata: Metadata = {
-  title: 'Recently Added Websites & Tools',
-  description:
-    'Discover the newest websites, streaming platforms, AI tools, and online resources recently verified and added to AllSiteHub.',
-  alternates: {
-    canonical: `${siteConfig.url}/recent`,
-  },
-  openGraph: {
-    title: 'Recently Added Websites & Tools — AllSiteHub',
-    description: 'Explore the newest verified websites added to the AllSiteHub directory.',
-    url: `${siteConfig.url}/recent`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/recent',
+  'Recently Added Websites & Tools | AllSiteHub',
+  'Discover the newest websites, streaming platforms, AI tools, and online resources recently verified and added to AllSiteHub.',
+);
 
 export default async function RecentSitesPage() {
   const db = await readDB();
@@ -35,24 +26,6 @@ export default async function RecentSitesPage() {
     .sort((a, b) => b.addedAt - a.addedAt)
     .slice(0, 48);
 
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: siteConfig.url,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Recently Added',
-        item: `${siteConfig.url}/recent`,
-      },
-    ],
-  };
 
   return (
     <div className="min-h-screen flex flex-col relative page-offset">
@@ -64,7 +37,6 @@ export default async function RecentSitesPage() {
           { label: 'Recently Added' },
         ]}
       />
-      <JsonLd schema={breadcrumbLd} />
 
       <main className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 py-10 sm:py-14 w-full flex-1">
         <div className="mb-10 text-center max-w-2xl mx-auto">

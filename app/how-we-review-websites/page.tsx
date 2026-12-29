@@ -1,3 +1,5 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
+import JsonLd from '@/app/components/JsonLd';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '../components/PageHeader';
@@ -7,27 +9,12 @@ import { siteConfig } from '@/lib/siteConfig';
 export const dynamic = 'force-static';
 export const revalidate = 86400; // 24-hour baseline
 
-export const metadata: Metadata = {
-  title: 'How We Review & Verify Websites — AllSiteHub Quality & Audit Standards',
-  description:
-    'Explore the 5-stage verification pipeline used by AllSiteHub. We inspect cryptographic SSL integrity, block malware adware, monitor 24h uptime, test stream quality, and verify mobile UX.',
-  alternates: {
-    canonical: `${siteConfig.url}/how-we-review-websites`,
-  },
-  openGraph: {
-    title: 'How We Review & Verify Websites — AllSiteHub Quality Standards',
-    description:
-      'Our transparent 5-stage methodology for evaluating, auditing, and ranking websites listed on AllSiteHub.',
-    url: `${siteConfig.url}/how-we-review-websites`,
-    type: 'article',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'How We Review & Verify Websites — AllSiteHub Audit Standards',
-    description:
-      'The 5-stage verification protocol behind AllSiteHub: SSL safety, zero adware traps, 24h mirror uptime, and real utility.',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/how-we-review-websites',
+  'How We Review & Verify Websites — AllSiteHub Quality & Audit Standards',
+  'Explore the 5-stage verification pipeline used by AllSiteHub. We inspect cryptographic SSL integrity, block malware adware, monitor 24h uptime, test stream quality, and verify mobile UX.',
+  'article',
+);
 
 interface CompactStage {
   step: string;
@@ -137,10 +124,7 @@ export default function ReviewMethodologyPage() {
       <div className="noise-overlay" />
       <PageHeader active="Methodology" />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      <JsonLd schema={breadcrumbLd} />
 
       {/* ── Polished Matte Monochrome Hero ───────────── */}
       <section className="relative overflow-hidden text-center px-4 pt-14 pb-10 sm:pt-20 sm:pb-14">

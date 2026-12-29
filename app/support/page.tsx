@@ -1,3 +1,4 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import { publicDonations } from '@/lib/db';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -14,27 +15,11 @@ import { readDB, DEFAULT_SOCIAL_LINKS } from '@/lib/db';
 export const dynamic = 'force-static';
 export const revalidate = 86400; // 24-hour baseline + On-Demand Revalidation via writeDB
 
-export const metadata: Metadata = {
-  title: 'Support AllSiteHub — Keep Free Knowledge & Tools Alive',
-  description:
-    'AllSiteHub is a 100% free community platform. Your voluntary support keeps our servers running, maintains fast reliable mirrors, and keeps the directory independent without paywalls.',
-  alternates: {
-    canonical: `${siteConfig.url}/support`,
-  },
-  openGraph: {
-    title: 'Support AllSiteHub — Hey! We’re Glad You’re Here',
-    description:
-      'Support AllSiteHub with a coffee tip, UPI, card, or crypto. Help keep streaming guides and tools free for everyone.',
-    url: `${siteConfig.url}/support`,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Support AllSiteHub — Hey! We’re Glad You’re Here',
-    description:
-      'Help keep AllSiteHub independent, ad-free, and fast for everyone.',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/support',
+  'Support AllSiteHub — Keep Free Knowledge & Tools Alive',
+  'AllSiteHub is a 100% free community platform. Your voluntary support keeps our servers running, maintains fast reliable mirrors, and keeps the directory independent without paywalls.',
+);
 
 const FAQ_COL_LEFT = [
   {

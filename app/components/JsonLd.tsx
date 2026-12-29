@@ -8,7 +8,7 @@ export default function JsonLd({ schema }: { schema: Record<string, unknown> | A
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema),
+        __html: JSON.stringify(schema).replace(/</g, '\\u003c'),
       }}
     />
   );

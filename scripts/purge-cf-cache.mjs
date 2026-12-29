@@ -73,7 +73,7 @@ if (process.argv.includes('--pages')) {
       pages.add(origin + url.pathname);
     }
   }
-  targetFiles.splice(0, targetFiles.length, ...pages);
+  targetFiles.splice(0, targetFiles.length, ...pages, origin + '/sitemap.xml');
   console.log('Refreshing public pages:', pages.size);
 }
 

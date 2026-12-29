@@ -1,3 +1,5 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
+import JsonLd from '@/app/components/JsonLd';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -28,29 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const col = COLLECTIONS.find(c => c.slug === slug);
   if (!col) return { title: 'Collection Not Found' };
 
-  const title = `${col.title} — Verified Web Guide | AllSiteHub`;
+  const title = `${col.title} | AllSiteHub`;
   const description = `${col.description} Explore verified mirrors, features, and expert tips on AllSiteHub.`;
   const canonicalUrl = `${siteConfig.url}/collections/${slug}`;
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      type: 'article',
-      siteName: siteConfig.name,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
-  };
+  return directoryMetadata(canonicalUrl, title, description, 'article');
 }
 
 function getSitesForCollection(col: Collection, allSites: Site[]): Site[] {
@@ -142,14 +126,8 @@ export default async function CollectionDetailPage({ params }: Props) {
       <div className="noise-overlay" />
       <PageHeader active="Collections" />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      <JsonLd schema={collectionPageLd} />
+      <JsonLd schema={breadcrumbLd} />
 
       {/* ── 3D Matte Hero Header ──────────────────────── */}
       <section className="relative overflow-hidden text-center px-4 pt-14 pb-12 sm:pt-20 sm:pb-16">

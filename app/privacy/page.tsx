@@ -1,48 +1,21 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '../components/PageHeader';
 import PageFooter from '../components/PageFooter';
 import Breadcrumbs from '../components/Breadcrumbs';
-import JsonLd from '../components/JsonLd';
 import { siteConfig } from '@/lib/siteConfig';
 
 export const dynamic = 'force-static';
 export const revalidate = 604800; // 7 days
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy — AllSiteHub',
-  description:
-    'Learn how AllSiteHub handles user data, cookies, third-party advertising partners like Google AdSense, and analytics.',
-  alternates: {
-    canonical: `${siteConfig.url}/privacy`,
-  },
-  openGraph: {
-    title: 'Privacy Policy — AllSiteHub',
-    description: 'Privacy Policy and data protection standards for AllSiteHub visitors.',
-    url: `${siteConfig.url}/privacy`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/privacy',
+  'Privacy Policy — AllSiteHub',
+  'Learn how AllSiteHub handles user data, cookies, third-party advertising partners like Google AdSense, and analytics.',
+);
 
 export default function PrivacyPage() {
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: siteConfig.url,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Privacy Policy',
-        item: `${siteConfig.url}/privacy`,
-      },
-    ],
-  };
 
   return (
     <div className="min-h-screen flex flex-col relative page-offset">
@@ -54,7 +27,6 @@ export default function PrivacyPage() {
           { label: 'Privacy Policy' },
         ]}
       />
-      <JsonLd schema={breadcrumbLd} />
 
       <main className="relative z-10 max-w-4xl mx-auto px-4 py-12 sm:py-16 w-full">
         <div className="glass-lux border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8">

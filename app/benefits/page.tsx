@@ -1,3 +1,4 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '../components/PageHeader';
@@ -9,27 +10,11 @@ import { readDB, DEFAULT_SOCIAL_LINKS } from '@/lib/db';
 export const dynamic = 'force-static';
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
-  title: 'Supporter Benefits & Website Listing Privileges — AllSiteHub',
-  description:
-    'Discover all exclusive supporter benefits: Guaranteed website listing, fast-track 24h editorial review, exposure to 50,000+ daily visitors, broken link monitoring, and Wall of Fame recognition.',
-  alternates: {
-    canonical: `${siteConfig.url}/benefits`,
-  },
-  openGraph: {
-    title: 'AllSiteHub Supporter Benefits & Website Listing',
-    description:
-      'Guaranteed website listing, fast-track 24h editorial review, exposure to 50,000+ daily visitors, and recognition for AllSiteHub contributors.',
-    url: `${siteConfig.url}/benefits`,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'AllSiteHub Supporter Benefits & Website Listing',
-    description:
-      'Guaranteed website listing, fast-track 24h review, and exposure for webmasters and supporters.',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/benefits',
+  'Supporter Benefits & Website Listing Privileges — AllSiteHub',
+  'Discover all exclusive supporter benefits: Guaranteed website listing, fast-track 24h editorial review, exposure to 50,000+ daily visitors, broken link monitoring, and Wall of Fame recognition.',
+);
 
 const BENEFITS_LIST = [
   {

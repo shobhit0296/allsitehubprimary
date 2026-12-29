@@ -1,5 +1,6 @@
 'use client';
 
+import JsonLd from '../components/JsonLd';
 import { useState } from 'react';
 import Link from 'next/link';
 import { CATEGORIES } from '@/lib/data';
@@ -154,10 +155,7 @@ export default function RequestClient() {
       <div className="noise-overlay" />
       <PageHeader active="Request" />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      <JsonLd schema={breadcrumbLd} />
 
       {/* ── Hero Section (3D Matte Stealth) ──────────── */}
       <section className="relative overflow-hidden text-center px-4 pt-14 pb-8 sm:pt-20 sm:pb-12">

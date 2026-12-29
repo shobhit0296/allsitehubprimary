@@ -11,6 +11,7 @@
     "live": "node scripts/deploy.mjs",
     "seo:data": "node scripts/seo-data-validator.mjs",
     "seo:sitemap": "node scripts/seo-sitemap-validator.mjs",
+    "seo:identity": "node scripts/check-search-identity.mjs",
     "seo:audit": "node scripts/seo-audit.mjs",
     "bot": "tsx scripts/telegram-bot.ts",
     "bot:status": "tsx scripts/telegram-bot.ts --status",

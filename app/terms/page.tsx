@@ -1,48 +1,21 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '../components/PageHeader';
 import PageFooter from '../components/PageFooter';
 import Breadcrumbs from '../components/Breadcrumbs';
-import JsonLd from '../components/JsonLd';
 import { siteConfig } from '@/lib/siteConfig';
 
 export const dynamic = 'force-static';
 export const revalidate = 604800; // 7 days
 
-export const metadata: Metadata = {
-  title: 'Terms of Service — AllSiteHub',
-  description:
-    'Terms of service, directory disclaimer, and legal framework governing the use of the AllSiteHub website directory.',
-  alternates: {
-    canonical: `${siteConfig.url}/terms`,
-  },
-  openGraph: {
-    title: 'Terms of Service — AllSiteHub',
-    description: 'Terms and conditions for utilizing the AllSiteHub directory platform.',
-    url: `${siteConfig.url}/terms`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/terms',
+  'Terms of Service — AllSiteHub',
+  'Terms of service, directory disclaimer, and legal framework governing the use of the AllSiteHub website directory.',
+);
 
 export default function TermsPage() {
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: siteConfig.url,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Terms of Service',
-        item: `${siteConfig.url}/terms`,
-      },
-    ],
-  };
 
   return (
     <div className="min-h-screen flex flex-col relative page-offset">
@@ -54,7 +27,6 @@ export default function TermsPage() {
           { label: 'Terms of Service' },
         ]}
       />
-      <JsonLd schema={breadcrumbLd} />
 
       <main className="relative z-10 max-w-4xl mx-auto px-4 py-12 sm:py-16 w-full">
         <div className="glass-lux border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8">

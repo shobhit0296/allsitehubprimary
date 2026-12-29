@@ -1,3 +1,4 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -36,27 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = findCategoryBySlug(slug);
   if (!cat) return { title: 'Category Not Found' };
 
-  const title = `Best ${cat.name} Websites & Online Resources`;
-  const description = `Explore curated ${cat.name} websites and online resources. Compare available sites, discover useful options and explore related resources on AllSiteHub.`;
+  const title = `${cat.name} Websites & Tools | AllSiteHub`;
+  const description = `Browse ${cat.name} websites on AllSiteHub. ${cat.description}`;
   const canonicalUrl = `${siteConfig.url}/category/${slug}`;
 
-  return {
-    title,
-    description,
-    alternates: { canonical: canonicalUrl },
-    openGraph: {
-      title,
-      description,
-      url: canonicalUrl,
-      type: 'website',
-      siteName: siteConfig.name,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
-  };
+  return directoryMetadata(canonicalUrl, title, description);
 }
 
 export default async function CategoryPage({ params }: Props) {
@@ -76,6 +61,7 @@ export default async function CategoryPage({ params }: Props) {
     description: `Explore curated ${cat.name} websites on AllSiteHub. ${cat.description}`,
     url: `${siteConfig.url}/category/${slug}`,
     isPartOf: {
+      '@id': siteConfig.url + '/#website',
       '@type': 'WebSite',
       name: siteConfig.name,
       url: siteConfig.url,

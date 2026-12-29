@@ -1,3 +1,5 @@
+import { directoryMetadata } from '@/lib/searchIdentity';
+import JsonLd from '@/app/components/JsonLd';
 import type { Metadata } from 'next';
 import PageHeader from '../components/PageHeader';
 import PageFooter from '../components/PageFooter';
@@ -7,20 +9,11 @@ import { siteConfig } from '@/lib/siteConfig';
 export const dynamic = 'force-static';
 export const revalidate = 604800; // 7 days
 
-export const metadata: Metadata = {
-  title: 'DMCA & Copyright Compliance Policy | AllSiteHub',
-  description:
-    'AllSiteHub DMCA & Copyright Policy. AllSiteHub does not host or store any copyrighted files or streams; it operates solely as an information location tool and link directory.',
-  alternates: {
-    canonical: `${siteConfig.url}/dmca`,
-  },
-  openGraph: {
-    title: 'DMCA & Copyright Compliance Policy | AllSiteHub',
-    description:
-      'Official copyright disclaimer, non-hosting declaration, and link takedown procedures for AllSiteHub.',
-    url: `${siteConfig.url}/dmca`,
-  },
-};
+export const metadata: Metadata = directoryMetadata(
+  '/dmca',
+  'DMCA & Copyright Compliance Policy | AllSiteHub',
+  'AllSiteHub DMCA & Copyright Policy. AllSiteHub does not host or store any copyrighted files or streams; it operates solely as an information location tool and link directory.',
+);
 
 const STATS_PILLS = [
   { label: 'Platform Type', value: 'Search & Link Directory', icon: '🔍' },
@@ -106,10 +99,7 @@ export default function DmcaPage() {
       <div className="noise-overlay" />
       <PageHeader active="DMCA" />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      <JsonLd schema={breadcrumbLd} />
 
       {/* ── Hero Section (Monochrome Stealth) ──────────── */}
       <section className="relative overflow-hidden text-center px-4 pt-14 pb-8 sm:pt-20 sm:pb-12">

@@ -113,6 +113,9 @@ export default function ShaderBackground() {
         };
         canvas.addEventListener('webglcontextlost', onContextLost, false);
 
+        // Resizing clears WebGL's buffer. Resize only when we can repaint it
+        // in the same frame, even while the animation is throttled.
+        let sizeDirty = true;
         const syncSize = () => {
           try {
             const clientW = canvas.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1280);
@@ -121,8 +124,8 @@ export default function ShaderBackground() {
             const w = Math.max(320, Math.floor(clientW * scale));
             const h = Math.max(180, Math.floor(clientH * scale));
             if (canvas.width !== w || canvas.height !== h) {
-              canvas.width = w;
-              canvas.height = h;
+              if (canvas.width !== w) canvas.width = w;
+              if (canvas.height !== h) canvas.height = h;
               gl.viewport(0, 0, w, h);
             }
           } catch {
@@ -133,13 +136,12 @@ export default function ShaderBackground() {
         let ro: ResizeObserver | undefined;
         if (typeof ResizeObserver !== 'undefined') {
           try {
-            ro = new ResizeObserver(syncSize);
+            ro = new ResizeObserver(() => { sizeDirty = true; });
             ro.observe(canvas);
           } catch {
             // ignore
           }
         }
-        syncSize();
 
         const vertShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SRC);
         const fragShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SRC);
@@ -234,6 +236,10 @@ export default function ShaderBackground() {
             }
 
             elapsed = (elapsed + dt) % (10 * Math.PI / 0.16);
+            if (sizeDirty) {
+              syncSize();
+              sizeDirty = false;
+            }
             gl.uniform1f(uTime, elapsed);
             gl.uniform2f(uRes, canvas.width, canvas.height);
             gl.uniform3fv(uBg, current.bg);
