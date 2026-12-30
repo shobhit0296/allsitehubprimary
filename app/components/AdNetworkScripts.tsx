@@ -127,7 +127,7 @@ function RevoSurgePlacement() {
       'revosurge-adflow',
       'https://assets.revosurge.com/js/adflow.min.js',
       { 'data-account-id': 'AC_7W4VQHN' },
-      'body'
+      'head'
     );
   }, []);
 
