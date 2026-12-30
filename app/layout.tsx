@@ -2,6 +2,7 @@ import { searchIdentity } from '@/lib/searchIdentity';
 import type { Metadata, Viewport } from 'next';
 import { Inter, Outfit, Plus_Jakarta_Sans, Sora, Space_Grotesk } from 'next/font/google';
 import Script from 'next/script';
+import { headers } from 'next/headers';
 import ShaderBackground from './components/ShaderBackground';
 import CommunityModal from './components/CommunityModal';
 import SiteAds from './components/SiteAds';
@@ -126,6 +127,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [db, adsConfig] = await Promise.all([getCachedDB(), getCachedAdsConfig()]);
+  const host = (await headers()).get('host')?.toLowerCase() || '';
+  const revoPublicHost = Boolean(host) && !(
+    host === 'localhost' || host.startsWith('localhost:') ||
+    host.startsWith('127.0.0.1') || host.startsWith('192.168.') ||
+    host.startsWith('172.') || host.startsWith('[::1]')
+  );
   const initialSocialLinks = db.socialLinks || DEFAULT_SOCIAL_LINKS;
   const siteSettings = { ...DEFAULT_SITE_SETTINGS, ...(db.settings || {}) };
   const initialDonationPageEnabled = siteSettings.donationPageEnabled !== false;
@@ -247,6 +254,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <CommunityModal />
             <SiteAds />
             <AdNetworkScripts
+              revoPublicHost={revoPublicHost}
               globalEnabled={adsConfig.globalEnabled}
               globalPaused={adsConfig.globalPaused}
               desktopEnabled={adsConfig.desktopEnabled}

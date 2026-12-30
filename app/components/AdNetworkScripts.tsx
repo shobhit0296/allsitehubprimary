@@ -8,6 +8,7 @@ import type { AdNetworkIntegrations } from '@/lib/ads';
 import { classifyPageType, type AllocationNetworkId } from '@/lib/traffic-allocator';
 
 interface Props {
+  revoPublicHost: boolean;
   globalEnabled: boolean;
   globalPaused: boolean;
   desktopEnabled: boolean;
@@ -121,7 +122,7 @@ function injectScriptOnce(
   return true;
 }
 
-function RevoSurgePlacement() {
+function RevoSurgePlacement({ initialTag }: { initialTag: boolean }) {
   useEffect(() => {
     injectScriptOnce(
       'revosurge-adflow',
@@ -132,12 +133,22 @@ function RevoSurgePlacement() {
   }, []);
 
   return (
-    <iframe
-      title="RevoSurge pop placement"
-      data-adflow-ad=""
-      data-placement-id="PL_AZPWWF"
-      data-ad-type="pop"
-    />
+    <>
+      {initialTag && (
+        <script
+          id="revosurge-adflow"
+          async
+          src="https://assets.revosurge.com/js/adflow.min.js"
+          data-account-id="AC_7W4VQHN"
+        />
+      )}
+      <iframe
+        title="RevoSurge pop placement"
+        data-adflow-ad=""
+        data-placement-id="PL_AZPWWF"
+        data-ad-type="pop"
+      />
+    </>
   );
 }
 
@@ -214,6 +225,7 @@ function loadNetworkById(
  *    with sticky session assignment, real load/error beacons, and ordered fallback.
  */
 export default function AdNetworkScripts({
+  revoPublicHost,
   globalEnabled,
   globalPaused,
   desktopEnabled,
@@ -478,10 +490,14 @@ export default function AdNetworkScripts({
     stickySessionMinutes,
   ]);
 
+  const revoInitialTag = revoPublicHost && globalEnabled && !globalPaused &&
+    desktopEnabled && mobileEnabled && !consentRequired &&
+    !isExcludedPath(pathname, excludedPages);
+
   return (
     <>
-    {revoEligible && globalEnabled && !globalPaused && effectiveConsent === 'granted' &&
-      !isExcludedPath(pathname, excludedPages) && <RevoSurgePlacement />}
+    {(revoInitialTag || revoEligible) && globalEnabled && !globalPaused && effectiveConsent === 'granted' &&
+      !isExcludedPath(pathname, excludedPages) && <RevoSurgePlacement initialTag={revoInitialTag} />}
     {consentRequired && storedConsent === 'pending' && !isExcludedPath(pathname, excludedPages) && (
     <div
       role="dialog"
