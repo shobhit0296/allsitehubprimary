@@ -107,7 +107,7 @@ export default function ThemeNavOption() {
               <span className="theme-swatch" style={{
                 background: `linear-gradient(135deg, ${theme.color}, ${theme.secondaryColor})`,
               }} />
-              {theme.name}
+              <span>{theme.name}</span>
               {theme.id === activeTheme && <span className="ml-auto" aria-hidden="true">&#10003;</span>}
             </button>
           ))}

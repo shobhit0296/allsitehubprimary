@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ThemeNavOption from './ThemeNavOption';
 import TopSupportBanner from './TopSupportBanner';
+import NavGlyph from './NavGlyph';
 import { DEFAULT_SOCIAL_LINKS } from '@/lib/siteConfig';
 import { usePublicConfig } from './PublicConfigProvider';
 
@@ -78,7 +79,9 @@ export default function PageHeader({ active }: { active?: ActivePage }) {
                 href={href}
                 prefetch={false}
                 className={`nav-pill-link${isActive ? ' is-active' : ''}`}
+                aria-current={isActive ? 'page' : undefined}
               >
+                <NavGlyph label={label} />
                 {label}
               </Link>
             );

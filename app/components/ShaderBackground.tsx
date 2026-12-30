@@ -8,7 +8,11 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`;
 
-const FRAGMENT_SRC = `precision mediump float;
+const FRAGMENT_SRC = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform float u_time;
 uniform vec2 u_resolution;
 uniform vec3 u_bg_color;
@@ -38,13 +42,21 @@ void main() {
   float second = fold(-edge + 0.17*twist*aspect, width*0.75);
   float third = fold(edge + 0.21 + 0.13*cos(5.4*x - t), 0.17);
   float gleam = 0.5 + 0.5*sin(7.0*x - 1.6*t);
+  // A narrow reflected edge follows the broader satin folds.
+  float rim = exp(-pow(abs(edge - width * 0.12) / (width * 0.12), 2.0));
+  float rimLight = rim * (0.25 + 0.75 * pow(0.5 + 0.5*sin(6.0*x - t), 2.0));
+  float silkShade = exp(-abs(edge + width * 0.35) / (width * 0.22));
   vec3 warp = pow(u_accent_color, vec3(2.1));
   vec3 weft = pow(u_accent2_color, vec3(2.0));
   vec3 color = warp * (first * (0.34 + 0.26*gleam) + third * 0.23);
   color += weft * second * (0.38 - 0.14*gleam);
   color += u_accent_color * 0.06 * exp(-abs(edge)*3.0);
+  color *= 1.0 - 0.20 * silkShade;
+  color += mix(warp, vec3(0.72, 0.78, 1.0), 0.28) * rimLight * 0.16;
   float shade = 0.58 + 0.42*smoothstep(0.08, 0.85, x);
-  gl_FragColor = vec4(u_bg_color + shade * color, 1.0);
+  // Subtle dithering keeps the dark gradients smooth on 8-bit displays.
+  float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  gl_FragColor = vec4(u_bg_color + shade * color + dither / 255.0, 1.0);
 }`;
 
 function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {

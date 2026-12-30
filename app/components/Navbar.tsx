@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import ThemeNavOption from './ThemeNavOption';
 import TopSupportBanner from './TopSupportBanner';
+import NavGlyph from './NavGlyph';
 
 interface NavbarProps {
   search: string;
@@ -86,7 +87,9 @@ export default function Navbar({
                 href={link.href}
                 prefetch={false}
                 className={`nav-pill-link${isActive ? ' is-active' : ''}`}
+                aria-current={isActive ? 'page' : undefined}
               >
+                <NavGlyph label={link.label} />
                 {link.label}
               </Link>
             );

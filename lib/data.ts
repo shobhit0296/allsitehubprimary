@@ -158,24 +158,31 @@ export const SITES: Site[] = [
     "faviconUrl": "/logos/yenime_net.png"
   },
   {
-    "id": "mxm0d5ug7gxsu",
-    "name": "DEKHO",
-    "url": "http://Dekho.fun",
-    "domain": "dekho.fun",
+    "id": "myafdd9qovksy",
+    "name": "RacoonTV",
+    "url": "https://racoontv.amplify.app/",
+    "domain": "racoontv.amplify.app",
     "category": "Movies & Shows",
     "regions": [
-      "IN"
+      "Global"
     ],
     "tags": [
-      "featured"
+      "featured",
+      "ads-free"
     ],
     "isTrusted": false,
     "isNew": false,
     "isFeatured": true,
-    "description": "Featured Indian movies and web series streaming hub offering Hindi and regional entertainment with fast browsing.",
-    "faviconUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhovaiaBGiOaXDLrJntdaF5i9YZhLG21cuIGJOGWLnwQHZZdnLG7TD6au3yAyv_xkNTjfJi1aet_mJA4wZGVxBN44TP_Qh6Ntrn_uyQnQ9DO7vUkAiM9GzI9UJ1Q-RdNPt3S5D2V66DxJYSxWuXyU9OMHK9ffU0wuaiZZyNp4Mt8-KRAvU8XaYPwDYcQsQ/s2170/6ae9ae1d-08db-46c8-a6d4-b185799c9a6b%20(1).png",
+    "isDownload": false,
+    "isAdsFree": true,
+    "description": "",
+    "faviconUrl": "/api/site-logo/1d53febacaa7fc87aa76368d04930027fda85c35d651bc6da2d44348c22ba5bd.webp",
     "customLogo": true,
-    "addedAt": 1797176297176,
+    "manualLogo": true,
+    "iconStatus": "fetched",
+    "iconSource": "manual",
+    "iconUpdatedAt": 1798652880334,
+    "addedAt": 1798652689262,
     "order": 0
   },
   {
@@ -438,6 +445,32 @@ export const SITES: Site[] = [
     "faviconUrl": "/logos/animetsu_site.png?v=2"
   },
   {
+    "id": "mxvya1b2gxu6d",
+    "name": "MKVBase",
+    "url": "https://mkvbase.site/",
+    "domain": "mkvbase.site",
+    "category": "Movies & Shows",
+    "regions": [
+      "Global"
+    ],
+    "tags": [
+      "download"
+    ],
+    "isTrusted": false,
+    "isNew": false,
+    "isFeatured": false,
+    "isDownload": true,
+    "isAdsFree": false,
+    "description": "Movies and series download index organizing releases in multiple resolutions and file sizes for offline viewing.",
+    "faviconUrl": "/logos/mkvbase-mxvya1.webp",
+    "customLogo": true,
+    "addedAt": 1797777453854,
+    "order": 3,
+    "iconStatus": "fetched",
+    "iconSource": "local",
+    "iconUpdatedAt": 1798218028881
+  },
+  {
     "id": "ms2v9t0be7pvn",
     "name": "TheStreamEast",
     "url": "https://thestreameast.top/",
@@ -547,32 +580,6 @@ export const SITES: Site[] = [
     "addedAt": 1785133511137,
     "order": 3,
     "faviconUrl": "/logos/anishows_org.png"
-  },
-  {
-    "id": "mxvya1b2gxu6d",
-    "name": "MKVBase",
-    "url": "https://mkvbase.site/",
-    "domain": "mkvbase.site",
-    "category": "Movies & Shows",
-    "regions": [
-      "Global"
-    ],
-    "tags": [
-      "download"
-    ],
-    "isTrusted": false,
-    "isNew": false,
-    "isFeatured": false,
-    "isDownload": true,
-    "isAdsFree": false,
-    "description": "Movies and series download index organizing releases in multiple resolutions and file sizes for offline viewing.",
-    "faviconUrl": "/logos/mkvbase-mxvya1.webp",
-    "customLogo": true,
-    "addedAt": 1797777453854,
-    "order": 3,
-    "iconStatus": "fetched",
-    "iconSource": "local",
-    "iconUpdatedAt": 1798218028881
   },
   {
     "id": "mwmarwx7r696r",
@@ -1124,6 +1131,29 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
+    "id": "mxuiijyxs5kh5",
+    "name": "reeflix",
+    "url": "https://reeflix.st/",
+    "domain": "reeflix.st",
+    "category": "Movies & Shows",
+    "regions": [
+      "Global"
+    ],
+    "tags": [
+      "new",
+      "trusted"
+    ],
+    "isTrusted": true,
+    "isNew": true,
+    "isFeatured": false,
+    "description": "Trusted modern streaming interface for discovering trending movies and TV series with clean filters and quick links.",
+    "faviconUrl": "/logos/reeflix_st_icon.png?v=1",
+    "customLogo": true,
+    "addedAt": 1797690511257,
+    "order": 8,
+    "isDownload": false
+  },
+  {
     "id": "ms3e2mf403jea",
     "name": "SPORTPLUS",
     "url": "https://en97.sportplus.watch/",
@@ -1243,29 +1273,6 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "mxuiijyxs5kh5",
-    "name": "reeflix",
-    "url": "https://reeflix.st/",
-    "domain": "reeflix.st",
-    "category": "Movies & Shows",
-    "regions": [
-      "Global"
-    ],
-    "tags": [
-      "new",
-      "trusted"
-    ],
-    "isTrusted": true,
-    "isNew": true,
-    "isFeatured": false,
-    "description": "Trusted modern streaming interface for discovering trending movies and TV series with clean filters and quick links.",
-    "faviconUrl": "/logos/reeflix_st_icon.png?v=1",
-    "customLogo": true,
-    "addedAt": 1797690511257,
-    "order": 8,
-    "isDownload": false
-  },
-  {
     "id": "ms2tl1qb47f6k",
     "name": "1FLEX",
     "url": "https://www.1flex.org/",
@@ -1383,6 +1390,26 @@ export const SITES: Site[] = [
     "order": 9,
     "faviconUrl": "/logos/the_dark_games_com.webp?v=2",
     "customLogo": true
+  },
+  {
+    "id": "mvsbdrqv2lx1g",
+    "name": "GAIAFLIX",
+    "url": "https://gaiaflix.xyz/",
+    "domain": "gaiaflix.xyz",
+    "category": "Movies & Shows",
+    "regions": [
+      "Global"
+    ],
+    "tags": [],
+    "isTrusted": false,
+    "isNew": false,
+    "isFeatured": false,
+    "description": "Clean movies and web series streaming site focused on fast discovery, trending titles, and simple playback navigation.",
+    "faviconUrl": "https://gaiaflix.xyz/assets/gaiaflix-wordmark.png",
+    "customLogo": true,
+    "addedAt": 1793204033719,
+    "order": 10,
+    "isHidden": true
   },
   {
     "id": "ms2v5hpg7we7t",
@@ -1505,24 +1532,26 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "mvsbdrqv2lx1g",
-    "name": "GAIAFLIX",
-    "url": "https://gaiaflix.xyz/",
-    "domain": "gaiaflix.xyz",
+    "id": "ms2udhv2f75gm",
+    "name": "YOUSHOWS",
+    "url": "https://youshows.org/",
+    "domain": "youshows.org",
     "category": "Movies & Shows",
     "regions": [
       "Global"
     ],
-    "tags": [],
+    "tags": [
+      "new"
+    ],
     "isTrusted": false,
-    "isNew": false,
+    "isNew": true,
     "isFeatured": false,
-    "description": "Clean movies and web series streaming site focused on fast discovery, trending titles, and simple playback navigation.",
-    "faviconUrl": "https://gaiaflix.xyz/assets/gaiaflix-wordmark.png",
-    "customLogo": true,
-    "addedAt": 1793204033719,
+    "description": "Newly listed movies and TV series streaming hub with modern dark UI, genre filters, and updated catalogs.",
+    "addedAt": 1785133466031,
     "order": 11,
-    "isHidden": true
+    "faviconUrl": "/logos/youshows_org.webp?v=opt1",
+    "isHidden": true,
+    "customLogo": true
   },
   {
     "id": "mse7lfl71u1ak",
@@ -1646,24 +1675,22 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "ms2udhv2f75gm",
-    "name": "YOUSHOWS",
-    "url": "https://youshows.org/",
-    "domain": "youshows.org",
+    "id": "msuj9c8k8b6mg",
+    "name": "7reels",
+    "url": "https://7reels.cc/",
+    "domain": "7reels.cc",
     "category": "Movies & Shows",
     "regions": [
       "Global"
     ],
-    "tags": [
-      "new"
-    ],
+    "tags": [],
     "isTrusted": false,
-    "isNew": true,
+    "isNew": false,
     "isFeatured": false,
-    "description": "Newly listed movies and TV series streaming hub with modern dark UI, genre filters, and updated catalogs.",
-    "addedAt": 1785133466031,
+    "description": "Watch on 7reels.",
+    "addedAt": 1786807849268,
     "order": 12,
-    "faviconUrl": "/logos/youshows_org.webp?v=opt1",
+    "faviconUrl": "/logos/7reels_cc.svg?v=1",
     "isHidden": true,
     "customLogo": true
   },
@@ -1771,10 +1798,10 @@ export const SITES: Site[] = [
     "faviconUrl": "/logos/klisza_uk.webp?v=2"
   },
   {
-    "id": "msuj9c8k8b6mg",
-    "name": "7reels",
-    "url": "https://7reels.cc/",
-    "domain": "7reels.cc",
+    "id": "ms2um0ncjossc",
+    "name": "PrimeShows",
+    "url": "https://primeshows.org/",
+    "domain": "primeshows.org",
     "category": "Movies & Shows",
     "regions": [
       "Global"
@@ -1783,10 +1810,10 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Watch on 7reels.",
-    "addedAt": 1786807849268,
+    "description": "Movies and series catalog site providing quick access to trending releases, seasonal shows, and search browsing.",
+    "addedAt": 1785133863624,
     "order": 13,
-    "faviconUrl": "/logos/7reels_cc.svg?v=1",
+    "faviconUrl": "/logos/primeshows_org.png",
     "isHidden": true,
     "customLogo": true
   },
@@ -1872,10 +1899,10 @@ export const SITES: Site[] = [
     "faviconUrl": "/logos/thegamingemporium_com.webp?v=2"
   },
   {
-    "id": "ms2um0ncjossc",
-    "name": "PrimeShows",
-    "url": "https://primeshows.org/",
-    "domain": "primeshows.org",
+    "id": "msuj7f7yxawwt",
+    "name": "Vuflix",
+    "url": "https://vuflix.co/",
+    "domain": "vuflix.co",
     "category": "Movies & Shows",
     "regions": [
       "Global"
@@ -1884,12 +1911,12 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Movies and series catalog site providing quick access to trending releases, seasonal shows, and search browsing.",
-    "addedAt": 1785133863624,
+    "description": "So basically anywhere, trying to make my site more popular, any help is welcome.",
+    "addedAt": 1786807759822,
     "order": 14,
-    "faviconUrl": "/logos/primeshows_org.png",
-    "isHidden": true,
-    "customLogo": true
+    "faviconUrl": "https://vuflix.co/assets/img/logo-vuflix.webp?v=20260803-vuflix1",
+    "customLogo": true,
+    "isHidden": true
   },
   {
     "id": "mu27tdq0zmrln",
@@ -1974,24 +2001,24 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "msuj7f7yxawwt",
-    "name": "Vuflix",
-    "url": "https://vuflix.co/",
-    "domain": "vuflix.co",
+    "id": "mt1lk9re60o47",
+    "name": "FlixHub Stream",
+    "url": "https://flixhub.aniflix.uno/",
+    "domain": "flixhub.aniflix.uno",
     "category": "Movies & Shows",
     "regions": [
-      "Global"
+      "IN"
     ],
     "tags": [],
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "So basically anywhere, trying to make my site more popular, any help is welcome.",
-    "addedAt": 1786807759822,
+    "description": "The best ui and the largest library",
+    "addedAt": 1787234981738,
     "order": 15,
-    "faviconUrl": "https://vuflix.co/assets/img/logo-vuflix.webp?v=20260803-vuflix1",
-    "customLogo": true,
-    "isHidden": true
+    "faviconUrl": "/logos/flixhub_aniflix_uno.png",
+    "isHidden": true,
+    "customLogo": true
   },
   {
     "id": "mtbo1c3t14d8c",
@@ -2056,24 +2083,22 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "mt1lk9re60o47",
-    "name": "FlixHub Stream",
-    "url": "https://flixhub.aniflix.uno/",
-    "domain": "flixhub.aniflix.uno",
+    "id": "mtbo3zw6xgpx0",
+    "name": "cinehd",
+    "url": "https://cinehd.vc/",
+    "domain": "cinehd.vc",
     "category": "Movies & Shows",
     "regions": [
-      "IN"
+      "US"
     ],
     "tags": [],
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "The best ui and the largest library",
-    "addedAt": 1787234981738,
+    "description": "it contains movies from almost all paid sites around the world and contains al types of movies,anime,manga,songs all in one place plus we have a choice to switch over a wide range of servers if a current server doent work we can watch the particular movie in almost all available language using this site",
+    "addedAt": 1787843923062,
     "order": 16,
-    "faviconUrl": "/logos/flixhub_aniflix_uno.png",
-    "isHidden": true,
-    "customLogo": true
+    "faviconUrl": "/logos/cinehd_vc.png"
   },
   {
     "id": "mtbo4ywp7dhp1",
@@ -2138,22 +2163,26 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "mtbo3zw6xgpx0",
-    "name": "cinehd",
-    "url": "https://cinehd.vc/",
-    "domain": "cinehd.vc",
+    "id": "mw56guhskow9z",
+    "name": "ZORYVA",
+    "url": "https://zoryva.me/",
+    "domain": "zoryva.me",
     "category": "Movies & Shows",
     "regions": [
-      "US"
+      "Global"
     ],
-    "tags": [],
-    "isTrusted": false,
-    "isNew": false,
+    "tags": [
+      "new"
+    ],
+    "isTrusted": true,
+    "isNew": true,
     "isFeatured": false,
-    "description": "it contains movies from almost all paid sites around the world and contains al types of movies,anime,manga,songs all in one place plus we have a choice to switch over a wide range of servers if a current server doent work we can watch the particular movie in almost all available language using this site",
-    "addedAt": 1787843923062,
+    "description": "Watch movies & TV shows in HD on Zoryva.",
+    "addedAt": 1793981839456,
     "order": 17,
-    "faviconUrl": "/logos/cinehd_vc.png"
+    "faviconUrl": "/logos/zoryva_me.webp?v=7",
+    "customLogo": true,
+    "isHidden": true
   },
   {
     "id": "lmwymimyyma51",
@@ -2177,26 +2206,26 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "mw56guhskow9z",
-    "name": "ZORYVA",
-    "url": "https://zoryva.me/",
-    "domain": "zoryva.me",
+    "id": "inmwynfnl9u9h",
+    "name": "DesiCinemas",
+    "url": "https://desicinemas.pk/",
+    "domain": "desicinemas.pk",
     "category": "Movies & Shows",
     "regions": [
-      "Global"
+      "Global",
+      "IN"
     ],
     "tags": [
-      "new"
+      "in"
     ],
-    "isTrusted": true,
-    "isNew": true,
+    "isTrusted": false,
+    "isNew": false,
     "isFeatured": false,
-    "description": "Watch movies & TV shows in HD on Zoryva.",
-    "addedAt": 1793981839456,
+    "description": "Watch Bollywood, Hindi dubbed, Punjabi & South Indian movies online free.",
+    "addedAt": 1795763856429,
     "order": 18,
-    "faviconUrl": "/logos/zoryva_me.webp?v=7",
-    "customLogo": true,
-    "isHidden": true
+    "faviconUrl": "/logos/desicinemas_pk.webp?v=1",
+    "customLogo": true
   },
   {
     "id": "lmwymimyzigne",
@@ -2220,10 +2249,10 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "inmwynfnl9u9h",
-    "name": "DesiCinemas",
-    "url": "https://desicinemas.pk/",
-    "domain": "desicinemas.pk",
+    "id": "inmwynfnlapuy",
+    "name": "BollyFlix",
+    "url": "https://new1.bollyflix.tours/",
+    "domain": "new1.bollyflix.tours",
     "category": "Movies & Shows",
     "regions": [
       "Global",
@@ -2235,10 +2264,10 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Watch Bollywood, Hindi dubbed, Punjabi & South Indian movies online free.",
-    "addedAt": 1795763856429,
+    "description": "Trending Bollywood, Dual-Audio Hollywood movies & Indian web series in HD.",
+    "addedAt": 1795763856430,
     "order": 19,
-    "faviconUrl": "/logos/desicinemas_pk.webp?v=1",
+    "faviconUrl": "/logos/new1_bollyflix_tours.webp?v=2",
     "customLogo": true
   },
   {
@@ -2263,10 +2292,10 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "inmwynfnlapuy",
-    "name": "BollyFlix",
-    "url": "https://new1.bollyflix.tours/",
-    "domain": "new1.bollyflix.tours",
+    "id": "inmwynfnlb6sw",
+    "name": "Vegamovies",
+    "url": "https://vegamovies.market/",
+    "domain": "vegamovies.market",
     "category": "Movies & Shows",
     "regions": [
       "Global",
@@ -2278,10 +2307,10 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Trending Bollywood, Dual-Audio Hollywood movies & Indian web series in HD.",
-    "addedAt": 1795763856430,
+    "description": "Popular Hindi, Dual Audio, South dubbed movies & OTT web series hub.",
+    "addedAt": 1795763856431,
     "order": 20,
-    "faviconUrl": "/logos/new1_bollyflix_tours.webp?v=2",
+    "faviconUrl": "/logos/vegamovies_market.webp?v=1",
     "customLogo": true
   },
   {
@@ -2304,10 +2333,10 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "inmwynfnlb6sw",
-    "name": "Vegamovies",
-    "url": "https://vegamovies.market/",
-    "domain": "vegamovies.market",
+    "id": "inmwynfnlculv",
+    "name": "MoviesMod",
+    "url": "https://moviesmod.free/",
+    "domain": "moviesmod.free",
     "category": "Movies & Shows",
     "regions": [
       "Global",
@@ -2319,10 +2348,10 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Popular Hindi, Dual Audio, South dubbed movies & OTT web series hub.",
-    "addedAt": 1795763856431,
+    "description": "Fast HD Dual-Audio Hollywood, Hindi & anime series streaming & links.",
+    "addedAt": 1795763856432,
     "order": 21,
-    "faviconUrl": "/logos/vegamovies_market.webp?v=1",
+    "faviconUrl": "/logos/moviesmod_free.webp?v=1",
     "customLogo": true
   },
   {
@@ -2348,10 +2377,10 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "inmwynfnlculv",
-    "name": "MoviesMod",
-    "url": "https://moviesmod.free/",
-    "domain": "moviesmod.free",
+    "id": "inmwynfnldolb",
+    "name": "Movies4U",
+    "url": "https://movies4u.kg/",
+    "domain": "movies4u.kg",
     "category": "Movies & Shows",
     "regions": [
       "Global",
@@ -2363,10 +2392,10 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Fast HD Dual-Audio Hollywood, Hindi & anime series streaming & links.",
-    "addedAt": 1795763856432,
+    "description": "Latest Bollywood, South Hindi dubbed & multi-audio movies in crisp HD.",
+    "addedAt": 1795763856433,
     "order": 22,
-    "faviconUrl": "/logos/moviesmod_free.webp?v=1",
+    "faviconUrl": "/logos/movies4u_kg.webp?v=1",
     "customLogo": true
   },
   {
@@ -2392,10 +2421,10 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "inmwynfnldolb",
-    "name": "Movies4U",
-    "url": "https://movies4u.kg/",
-    "domain": "movies4u.kg",
+    "id": "inmwynfnlekja",
+    "name": "MoviesBazar",
+    "url": "https://www.moviesbazar.su/",
+    "domain": "moviesbazar.su",
     "category": "Movies & Shows",
     "regions": [
       "Global",
@@ -2407,10 +2436,10 @@ export const SITES: Site[] = [
     "isTrusted": false,
     "isNew": false,
     "isFeatured": false,
-    "description": "Latest Bollywood, South Hindi dubbed & multi-audio movies in crisp HD.",
-    "addedAt": 1795763856433,
+    "description": "Stream Bollywood, Tollywood & Hindi dubbed blockbusters online fast.",
+    "addedAt": 1795763856434,
     "order": 23,
-    "faviconUrl": "/logos/movies4u_kg.webp?v=1",
+    "faviconUrl": "/logos/moviesbazar_su.webp?v=1",
     "customLogo": true
   },
   {
@@ -2436,26 +2465,25 @@ export const SITES: Site[] = [
     "customLogo": true
   },
   {
-    "id": "inmwynfnlekja",
-    "name": "MoviesBazar",
-    "url": "https://www.moviesbazar.su/",
-    "domain": "moviesbazar.su",
+    "id": "mxm0d5ug7gxsu",
+    "name": "DEKHO",
+    "url": "http://Dekho.fun",
+    "domain": "dekho.fun",
     "category": "Movies & Shows",
     "regions": [
-      "Global",
       "IN"
     ],
     "tags": [
-      "in"
+      "featured"
     ],
     "isTrusted": false,
     "isNew": false,
-    "isFeatured": false,
-    "description": "Stream Bollywood, Tollywood & Hindi dubbed blockbusters online fast.",
-    "addedAt": 1795763856434,
-    "order": 24,
-    "faviconUrl": "/logos/moviesbazar_su.webp?v=1",
-    "customLogo": true
+    "isFeatured": true,
+    "description": "Featured Indian movies and web series streaming hub offering Hindi and regional entertainment with fast browsing.",
+    "faviconUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhovaiaBGiOaXDLrJntdaF5i9YZhLG21cuIGJOGWLnwQHZZdnLG7TD6au3yAyv_xkNTjfJi1aet_mJA4wZGVxBN44TP_Qh6Ntrn_uyQnQ9DO7vUkAiM9GzI9UJ1Q-RdNPt3S5D2V66DxJYSxWuXyU9OMHK9ffU0wuaiZZyNp4Mt8-KRAvU8XaYPwDYcQsQ/s2170/6ae9ae1d-08db-46c8-a6d4-b185799c9a6b%20(1).png",
+    "customLogo": true,
+    "addedAt": 1797176297176,
+    "order": 24
   },
   {
     "id": "animwyohhzc9ak",

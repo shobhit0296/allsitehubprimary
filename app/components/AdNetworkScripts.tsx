@@ -21,6 +21,8 @@ interface Props {
 
 const CONSENT_KEY = 'ash_ad_consent_v1';
 const SID_KEY = 'ash_ad_sid_v1';
+// Temporary switch. Set to false to restore the configured Adsterra loader.
+const PAUSE_ADSTERRA = true;
 
 function isExcludedPath(pathname: string, extraPaths: string[] = []): boolean {
   if (
@@ -119,6 +121,26 @@ function injectScriptOnce(
   return true;
 }
 
+function RevoSurgePlacement() {
+  useEffect(() => {
+    injectScriptOnce(
+      'revosurge-adflow',
+      'https://assets.revosurge.com/js/adflow.min.js',
+      { 'data-account-id': 'AC_7W4VQHN' },
+      'body'
+    );
+  }, []);
+
+  return (
+    <iframe
+      title="RevoSurge pop placement"
+      data-adflow-ad=""
+      data-placement-id="PL_AZPWWF"
+      data-ad-type="pop"
+    />
+  );
+}
+
 function loadNetworkById(
   networkId: AllocationNetworkId,
   networks: AdNetworkIntegrations,
@@ -164,6 +186,7 @@ function loadNetworkById(
     );
   }
   if (networkId === 'adsterraPopunder') {
+    if (PAUSE_ADSTERRA) return false;
     if (!networks.adsterraPopunder.enabled || isExcludedPath(pathname, networks.adsterraPopunder.excludePaths)) return false;
     return injectScriptOnce('adsterra-popunder', networks.adsterraPopunder.scriptUrl, {}, 'head', callbacks);
   }
@@ -209,6 +232,7 @@ export default function AdNetworkScripts({
     return () => tracker.dispose();
   }, []);
   const [storedConsent, setStoredConsent] = useState<'granted' | 'denied' | 'pending' | null>(null);
+  const [revoEligible, setRevoEligible] = useState(false);
 
   useEffect(() => {
     if (!consentRequired) return;
@@ -248,6 +272,8 @@ export default function AdNetworkScripts({
     if (isMobile && !mobileEnabled) return;
     if (!isMobile && !desktopEnabled) return;
 
+    setRevoEligible(true);
+
     const pageType = classifyPageType(pathname);
 
     // ── Mode A: Simultaneous (zero uncached POST beacons to keep Vercel serverless load ~0) ──
@@ -279,7 +305,7 @@ export default function AdNetworkScripts({
         loadNetworkById('cleverCoreTopScroll', networks, pathname);
       }
       let adsterraTimer: ReturnType<typeof setTimeout> | undefined;
-      if (networks.adsterraPopunder.enabled) {
+      if (!PAUSE_ADSTERRA && networks.adsterraPopunder.enabled) {
         // Loaded as secondary after primary customTag (500ms) so primary gets first priority.
         adsterraTimer = setTimeout(() => {
           loadNetworkById('adsterraPopunder', networks, pathname);
@@ -452,11 +478,11 @@ export default function AdNetworkScripts({
     stickySessionMinutes,
   ]);
 
-  if (!consentRequired || storedConsent !== 'pending' || isExcludedPath(pathname, excludedPages)) {
-    return null;
-  }
-
   return (
+    <>
+    {revoEligible && globalEnabled && !globalPaused && effectiveConsent === 'granted' &&
+      !isExcludedPath(pathname, excludedPages) && <RevoSurgePlacement />}
+    {consentRequired && storedConsent === 'pending' && !isExcludedPath(pathname, excludedPages) && (
     <div
       role="dialog"
       aria-label="Advertising consent preferences"
@@ -488,5 +514,7 @@ export default function AdNetworkScripts({
         </button>
       </div>
     </div>
+    )}
+    </>
   );
 }
